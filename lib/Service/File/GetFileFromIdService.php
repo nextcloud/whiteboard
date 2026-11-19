@@ -47,6 +47,7 @@ final class GetFileFromIdService implements GetFileService {
 
 		$file = $userFolder->getFirstNodeById($this->fileId);
 		if ($file instanceof File && $file->getPermissions() & Constants::PERMISSION_UPDATE) {
+			$this->assertWhiteboard($file);
 			$this->file = $file;
 			return $file;
 		}
@@ -81,8 +82,22 @@ final class GetFileFromIdService implements GetFileService {
 			throw new NotPermittedException('No read permission');
 		}
 
+		$this->assertWhiteboard($file);
 		$this->file = $file;
 		return $this->file;
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	private function assertWhiteboard(File $file): void {
+		if (!WhiteboardFileType::isWhiteboard($file)) {
+			$this->logger->debug('File is not a whiteboard', [
+				'file_id' => $this->fileId,
+				'mimetype' => $file->getMimetype(),
+			]);
+			throw new NotFoundException('File not found');
+		}
 	}
 
 	/**
