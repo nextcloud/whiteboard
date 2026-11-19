@@ -48,21 +48,19 @@ final class GetFileFromPublicSharingTokenService implements GetFileService {
 
 		$node = $share->getNode();
 
-		if ($node instanceof File) {
-			return $node;
+		if ($node instanceof Folder) {
+			$node = $node->getFirstNodeById($this->fileId);
 		}
 
-		if (!$node instanceof Folder) {
+		if (!$node instanceof File) {
 			throw new InvalidArgumentException('No proper share data');
 		}
 
-		$node = $node->getFirstNodeById($this->fileId);
-
-		if ($node instanceof File) {
-			return $node;
+		if (!WhiteboardFileType::isWhiteboard($node)) {
+			throw new NotFoundException('File not found');
 		}
 
-		throw new InvalidArgumentException('No proper share data');
+		return $node;
 	}
 
 	#[\Override]
