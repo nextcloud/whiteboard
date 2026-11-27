@@ -76,11 +76,13 @@ type Point = { x: number, y: number }
 // A new rectangle: unlike a text click, it never edits an element that lies
 // under the cursor in this session's view
 export async function drawRectangle(page: Page, point: Point) {
-	await page.getByTitle(/^Rectangle/).locator('div').click()
-	const box = await (await getCanvasForInteraction(page)).boundingBox()
+	const canvas = await getCanvasForInteraction(page)
+	const box = await canvas.boundingBox()
 	if (!box) {
 		throw new Error('Canvas not found')
 	}
+	await canvas.click({ position: point })
+	await page.keyboard.press('r')
 	await page.mouse.move(box.x + point.x, box.y + point.y)
 	await page.mouse.down()
 	await page.mouse.move(box.x + point.x + 80, box.y + point.y + 60, { steps: 5 })
@@ -410,6 +412,25 @@ async function resolveFileIdByDav(page: Page, name: string): Promise<string | nu
 	}
 
 	return null
+}
+
+/**
+ * Restores a version as the Files sidebar does: a WebDAV move to the restore
+ * target, then the event Files sends once it is done
+ */
+export async function restoreVersionLikeFiles(page: Page, fileId: number, source: string) {
+	await page.evaluate(async ({ fileId, source }) => {
+		const url = new URL(source, window.location.href)
+		const destination = url.href.replace(/\/versions\/[^/]+\/[^/]+$/, '/restore/target')
+		const response = await fetch(url, {
+			method: 'MOVE',
+			headers: { Destination: destination, requesttoken: (window as any).OC.requestToken },
+		})
+		if (!response.ok) {
+			throw new Error(`The restore failed with ${response.status}`)
+		}
+		(window as any)._nc_event_bus.emit('files_versions:restore:restored', { node: { fileid: fileId }, version: { fileId } })
+	}, { fileId, source })
 }
 
 export async function fetchBoardContent(page: Page, auth: { fileId: number | string, jwt: string }) {

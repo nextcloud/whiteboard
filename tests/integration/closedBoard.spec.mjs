@@ -15,7 +15,7 @@ import { useJWTStore } from '../../src/stores/useJwtStore.ts'
 import { useWhiteboardConfigStore } from '../../src/stores/useWhiteboardConfigStore.ts'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('../../src/database/db.ts', () => ({ db: { get: async () => undefined, put: async () => {} } }))
+vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn() }))
 const io = vi.hoisted(() => vi.fn(() => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), connect: vi.fn(), disconnect: vi.fn(), removeAllListeners: vi.fn() })))
 vi.mock('socket.io-client', () => ({ io }))
 
@@ -57,12 +57,12 @@ describe('a board closed while it loads', () => {
 	})
 
 	it.each([
-		['its drawing', {}, { json: async () => ({ data: { elements: [{ id: 'of board 1', version: 1 }] } }) }],
+		['its drawing', {}, { text: async () => '{"sync":{"epoch":"a","rev":1},"data":{"elements":[{"id":"of board 1","version":1}]}}' }],
 		['an old version of it', { isVersionPreview: true, versionSource: '/version' }, { text: async () => '{"elements":[{"id":"of board 1"}]}' }],
 	])('does not show %s on the board opened next', async (_case, config, response) => {
 		let answer
 		vi.stubGlobal('fetch', () => new Promise((resolve) => {
-			answer = () => resolve({ ok: true, ...response })
+			answer = () => resolve({ ok: true, status: 200, ...response })
 		}))
 		useJWTStore.setState({ getJWT: async () => 'token' })
 
