@@ -42,6 +42,7 @@ OC.L10N.register(
     "Stop" : "Stop",
     "Following" : "Volgend",
     "Follow" : "Volgen",
+    "Could not load this version" : "Kon deze versie niet laden",
     "Duration" : "Duur",
     "Stop recording" : "Beëindig opname",
     "Unknown user" : "Onbekende gebruiker",
