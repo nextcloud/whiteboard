@@ -2,12 +2,78 @@
 
 ## 3.0.0-beta.1
 
+### Added
+- Let users pick a light or dark board in the main menu by @hweihwang [#1486](https://github.com/nextcloud/whiteboard/pull/1486)
+- Read the JWT secret from a file set in `JWT_SECRET_KEY_FILE`, for example a Docker secret, by @hweihwang [#1484](https://github.com/nextcloud/whiteboard/pull/1484)
+- Turn recording off on the websocket server with `RECORDING_ENABLED=false` by @hweihwang [#1502](https://github.com/nextcloud/whiteboard/pull/1502)
+
 ### Changed
 - Update Excalidraw to the current upstream version, with sticky notes, the reworked toolbar and viewport navigation, by @grnd-alt and @hweihwang [#1161](https://github.com/nextcloud/whiteboard/pull/1161)
+- Refuse board changes from browser tabs that still run Whiteboard 2.x by @hweihwang [#1387](https://github.com/nextcloud/whiteboard/pull/1387)
+- Update the Redis client of the websocket server from 4 to 6 by @bakiburakogun [#1442](https://github.com/nextcloud/whiteboard/pull/1442)
+
+### Fixed
+- Harden board and recording requests by @hweihwang [#1557](https://github.com/nextcloud/whiteboard/pull/1557)
+- Record idle boards and keep the end of a recording by @hweihwang [#1444](https://github.com/nextcloud/whiteboard/pull/1444)
+- Keep recordings that end in the same minute by @hweihwang [#1445](https://github.com/nextcloud/whiteboard/pull/1445)
+- Give the recording bot its own read-only token by @hweihwang [#1447](https://github.com/nextcloud/whiteboard/pull/1447)
+- Close recorders whose start did not complete by @hweihwang [#1448](https://github.com/nextcloud/whiteboard/pull/1448)
+- End a recording when its page fails by @hweihwang [#1449](https://github.com/nextcloud/whiteboard/pull/1449)
+- Show how long the recording is by @hweihwang [#1450](https://github.com/nextcloud/whiteboard/pull/1450)
+- Find ffmpeg on the `PATH` instead of only in `/usr/bin` by @hweihwang [#1498](https://github.com/nextcloud/whiteboard/pull/1498)
+- Open boards stored as a blank file by @hweihwang [#1476](https://github.com/nextcloud/whiteboard/pull/1476)
+- Keep the Excalidraw file type when saving a board by @hweihwang [#1483](https://github.com/nextcloud/whiteboard/pull/1483)
+- Keep Ctrl+Delete in a board from deleting the file by @hweihwang [#1473](https://github.com/nextcloud/whiteboard/pull/1473)
+- Share every image the board accepts, and refuse larger ones with a message by @hweihwang [#1503](https://github.com/nextcloud/whiteboard/pull/1503)
+- Accept tokens when the device clock differs from the server by @hweihwang [#1479](https://github.com/nextcloud/whiteboard/pull/1479)
+- Stop token requests for a deleted board and log them at debug level by @hweihwang [#1481](https://github.com/nextcloud/whiteboard/pull/1481)
+- Create the Templates folder instead of using the root folder by @hweihwang [#1482](https://github.com/nextcloud/whiteboard/pull/1482)
+- Show clearer messages about the websocket server and the Templates folder by @hweihwang [#1494](https://github.com/nextcloud/whiteboard/pull/1494)
+- Tell the user when voting is not possible because the websocket server is not connected by @hweihwang [#1480](https://github.com/nextcloud/whiteboard/pull/1480)
+- Retry the connection check in the admin settings like the editor does, so a slow websocket server is not reported as failed by @hweihwang [#1474](https://github.com/nextcloud/whiteboard/pull/1474)
+- Pan the canvas instead of dragging a comment while panning by @hweihwang [#1487](https://github.com/nextcloud/whiteboard/pull/1487)
+- Show the selected option in the properties panel with a border by @hweihwang [#1485](https://github.com/nextcloud/whiteboard/pull/1485)
+- Keep the color of a focused color swatch by @hweihwang [#1492](https://github.com/nextcloud/whiteboard/pull/1492)
+- Update Excalidraw to 0.18.0-nc.3 and keep emoji colors in dark mode by @hweihwang [#1504](https://github.com/nextcloud/whiteboard/pull/1504)
+- Load the main script of the app only once, so the recording page shows one board by @hweihwang [#1443](https://github.com/nextcloud/whiteboard/pull/1443)
+- Show whiteboards embedded in Text and Collectives at their full height by @mejo- [#1470](https://github.com/nextcloud/whiteboard/pull/1470)
+- Generate AI diagrams from Mermaid answers wrapped in code fences by @SwastidebDas [#1452](https://github.com/nextcloud/whiteboard/pull/1452)
+- Keep esbuild and other build tools out of the websocket server image by @hweihwang [#1493](https://github.com/nextcloud/whiteboard/pull/1493)
+- Update Alpine packages, npm and Node in the websocket server image by @hweihwang [#1520](https://github.com/nextcloud/whiteboard/pull/1520)
+- Clean up finished processes in the websocket server image with tini by @hweihwang [#1475](https://github.com/nextcloud/whiteboard/pull/1475)
+- Check the health of the websocket server on its configured port by @hweihwang [#1488](https://github.com/nextcloud/whiteboard/pull/1488)
+- Check the health over HTTPS when TLS is on by @hweihwang [#1497](https://github.com/nextcloud/whiteboard/pull/1497)
+- Update DOMPurify to 3.4.17 by @hweihwang [#1496](https://github.com/nextcloud/whiteboard/pull/1496)
+- Use patched versions of nanoid and lodash-es by @hweihwang [#1499](https://github.com/nextcloud/whiteboard/pull/1499)
+
+### Other
+- Document the environment variables of the websocket server in the README by @britzke [#1495](https://github.com/nextcloud/whiteboard/pull/1495)
+- Update dependencies and translations
 
 ### Upgrade notes
+- Update the websocket server together with the app. The recording fixes, the image limit, `JWT_SECRET_KEY_FILE` and `RECORDING_ENABLED` are part of the websocket server.
 - Do not downgrade to Whiteboard 2.x once boards contain elements that only 3.0 knows, such as sticky notes. Whiteboard 2.x cannot read them and drops them when it saves.
 - Browser tabs that still run Whiteboard 2.x when 3.0 is installed can no longer save or change other users' boards. Reload them to continue.
+
+## 2.1.3
+
+### Fixed
+- Harden board and recording requests by @hweihwang [#1557](https://github.com/nextcloud/whiteboard/pull/1557)
+- Record idle boards and keep the end of a recording by @hweihwang [#1444](https://github.com/nextcloud/whiteboard/pull/1444)
+- Keep recordings that end in the same minute by @hweihwang [#1445](https://github.com/nextcloud/whiteboard/pull/1445)
+- Give the recording bot its own read-only token by @hweihwang [#1447](https://github.com/nextcloud/whiteboard/pull/1447)
+- Close recorders whose start did not complete by @hweihwang [#1448](https://github.com/nextcloud/whiteboard/pull/1448)
+- End a recording when its page fails by @hweihwang [#1449](https://github.com/nextcloud/whiteboard/pull/1449)
+- Show how long the recording is by @hweihwang [#1450](https://github.com/nextcloud/whiteboard/pull/1450)
+- Find ffmpeg on the `PATH` instead of only in `/usr/bin` by @hweihwang [#1498](https://github.com/nextcloud/whiteboard/pull/1498)
+- Load the main script of the app only once, so the recording page shows one board by @hweihwang [#1443](https://github.com/nextcloud/whiteboard/pull/1443)
+- Keep esbuild and other build tools out of the websocket server image by @hweihwang [#1493](https://github.com/nextcloud/whiteboard/pull/1493)
+- Update Alpine packages, npm and Node in the websocket server image by @hweihwang [#1520](https://github.com/nextcloud/whiteboard/pull/1520)
+- Update DOMPurify to 3.4.17 by @hweihwang [#1496](https://github.com/nextcloud/whiteboard/pull/1496)
+- Use patched versions of nanoid and lodash-es by @hweihwang [#1499](https://github.com/nextcloud/whiteboard/pull/1499)
+
+### Upgrade notes
+- Update the websocket server together with the app. The recording fixes need both; with the 2.1.2 websocket server, boards and recordings work as they did in 2.1.2.
 
 ## 2.1.2
 
