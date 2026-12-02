@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.1.3
+
+### Fixed
+- Harden board and recording requests by @hweihwang [#1557](https://github.com/nextcloud/whiteboard/pull/1557)
+- Record idle boards and keep the end of a recording by @hweihwang [#1444](https://github.com/nextcloud/whiteboard/pull/1444)
+- Keep recordings that end in the same minute by @hweihwang [#1445](https://github.com/nextcloud/whiteboard/pull/1445)
+- Give the recording bot its own read-only token by @hweihwang [#1447](https://github.com/nextcloud/whiteboard/pull/1447)
+- Close recorders whose start did not complete by @hweihwang [#1448](https://github.com/nextcloud/whiteboard/pull/1448)
+- End a recording when its page fails by @hweihwang [#1449](https://github.com/nextcloud/whiteboard/pull/1449)
+- Show how long the recording is by @hweihwang [#1450](https://github.com/nextcloud/whiteboard/pull/1450)
+- Find ffmpeg on the `PATH` instead of only in `/usr/bin` by @hweihwang [#1498](https://github.com/nextcloud/whiteboard/pull/1498)
+- Load the main script of the app only once, so the recording page shows one board by @hweihwang [#1443](https://github.com/nextcloud/whiteboard/pull/1443)
+- Keep esbuild and other build tools out of the websocket server image by @hweihwang [#1493](https://github.com/nextcloud/whiteboard/pull/1493)
+- Update Alpine packages, npm and Node in the websocket server image by @hweihwang [#1520](https://github.com/nextcloud/whiteboard/pull/1520)
+- Update DOMPurify to 3.4.17 by @hweihwang [#1496](https://github.com/nextcloud/whiteboard/pull/1496)
+- Use patched versions of nanoid and lodash-es by @hweihwang [#1499](https://github.com/nextcloud/whiteboard/pull/1499)
+
+### Upgrade notes
+- Update the websocket server together with the app. The recording fixes need both; with the 2.1.2 websocket server, boards and recordings work as they did in 2.1.2.
+
 ## 2.1.2
 
 ### Fixed
