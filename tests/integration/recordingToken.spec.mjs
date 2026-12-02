@@ -29,7 +29,25 @@ describe('recording tokens', () => {
 		const decoded = jwt.verify(signRecordingToken(claims, { readOnly: true }), 'secret')
 
 		expect(decoded).toMatchObject({ userid: 'teacher', fileId: 42, isFileReadOnly: true, user: { id: 'teacher', name: 'Teacher' } })
-		expect(decoded.exp - decoded.iat).toBe(RECORDING_TOKEN_LIFETIME_SECONDS)
+	})
+
+	it.each([
+		['bot', true],
+		['upload', false],
+	])('signs %s tokens Nextcloud accepts when the clock of this server runs up to a minute ahead', (_, readOnly) => {
+		const signedAt = Math.floor(Date.now() / 1000)
+		const claims = getRecordingClaims(userToken())
+		vi.useFakeTimers()
+		vi.setSystemTime(signedAt * 1000)
+		try {
+			const decoded = jwt.decode(signRecordingToken(claims, { readOnly }))
+
+			// Nextcloud refuses a token issued after its own time
+			expect(decoded.iat).toBe(signedAt - 60)
+			expect(decoded.exp).toBe(signedAt + RECORDING_TOKEN_LIFETIME_SECONDS)
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 
 	it('signs a writable upload token that outlives the token the recording started with', () => {
