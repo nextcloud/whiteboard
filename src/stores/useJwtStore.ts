@@ -6,6 +6,7 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { getCurrentUser, getGuestNickname } from '@nextcloud/auth'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import axios from '@nextcloud/axios'
@@ -289,9 +290,17 @@ export const useJWTStore = create<JWTStore>()(
 					const baseUrl = generateUrl(
 						`apps/whiteboard/${fileId}/token`,
 					)
-					const url = publicSharingToken
-						? `${baseUrl}?publicSharingToken=${encodeURIComponent(publicSharingToken)}`
-						: baseUrl
+					const params = new URLSearchParams()
+					if (publicSharingToken) {
+						params.set('publicSharingToken', publicSharingToken)
+						// Show guests with the name they gave in Talk or on the share page
+						const guestNickname = getCurrentUser() ? null : getGuestNickname()
+						if (guestNickname) {
+							params.set('guestNickname', guestNickname)
+						}
+					}
+					const query = params.toString()
+					const url = query ? `${baseUrl}?${query}` : baseUrl
 
 					const response = await axios.get(url, {
 						withCredentials: true,

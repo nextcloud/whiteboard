@@ -10,12 +10,14 @@ declare(strict_types=1);
 namespace OCA\Whiteboard\Controller;
 
 use Exception;
+use OCA\Whiteboard\Model\PublicSharingUser;
 use OCA\Whiteboard\Service\Authentication\AuthenticateUserServiceFactory;
 use OCA\Whiteboard\Service\ExceptionService;
 use OCA\Whiteboard\Service\File\GetFileServiceFactory;
 use OCA\Whiteboard\Service\JWTService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -29,6 +31,7 @@ final class JWTController extends Controller {
 		private JWTService $jwtService,
 		private ExceptionService $exceptionService,
 		private AuthenticateUserServiceFactory $authenticateUserServiceFactory,
+		private IL10N $l10n,
 	) {
 		parent::__construct('whiteboard', $request);
 	}
@@ -43,6 +46,11 @@ final class JWTController extends Controller {
 			$publicSharingToken = $this->request->getParam('publicSharingToken');
 
 			$user = $this->authenticateUserServiceFactory->create($publicSharingToken)->authenticate();
+
+			$guestNickname = $this->request->getParam('guestNickname');
+			if ($user instanceof PublicSharingUser && is_string($guestNickname)) {
+				$user = $user->withGuestNickname($guestNickname, $this->l10n);
+			}
 
 			$fileService = $this->getFileServiceFactory->create($user, $fileId);
 
