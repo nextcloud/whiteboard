@@ -6,6 +6,7 @@
 /* eslint-disable no-console */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { getGuestNickname } from '@nextcloud/auth'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import axios from '@nextcloud/axios'
@@ -34,6 +35,16 @@ export function localTokenExpiry(payload: Pick<JwtPayload, 'iat' | 'exp'>): numb
 	return Math.floor(Date.now() / 1000) + Math.min(payload.exp - payload.iat, TOKEN_LIFETIME)
 }
 
+/**
+ * The nickname a guest gave in Talk or on the share page, sent with the token
+ * request on a public link. The server ignores it for logged-in users.
+ *
+ * @param publicSharingToken - Token of the public link, if the board is opened through one
+ */
+function guestNicknameFor(publicSharingToken: string | null | undefined): string {
+	return publicSharingToken ? (getGuestNickname() ?? '') : ''
+}
+
 interface JwtPayload {
 	userid: string
 	fileId: number
@@ -49,6 +60,11 @@ interface JwtPayload {
 interface JWTStore {
 	tokens: Record<string, string>
 	tokenExpiries: Record<string, number>
+	// The guest nickname each token was requested with, a changed nickname needs a new token
+	tokenNicknames: Record<string, string>
+	// Tokens requested by this page. On a public link a stored token of an earlier page is not reused:
+	// the server decides who the visitor is, and the visitor may have logged in since
+	pageTokens: Record<string, boolean>
 	autoRefreshTimers: Record<string, number>
 	refreshPromise: Promise<string | null> | null
 
@@ -56,6 +72,7 @@ interface JWTStore {
 	refreshJWT: () => Promise<string | null>
 	executeWithJWT: <T>(apiCall: (token: string) => Promise<T>) => Promise<T>
 	isTokenExpired: (roomId: string) => boolean
+	isTokenForOtherGuestNickname: (nickname: string) => boolean
 	parseJwt: (token: string) => JwtPayload | null
 	validateJwtIntegrity: (token: string) => boolean
 	setupAutoRefresh: (roomId: string, afterFailure?: boolean) => void
@@ -68,6 +85,8 @@ export const useJWTStore = create<JWTStore>()(
 		(set, get) => ({
 			tokens: {},
 			tokenExpiries: {},
+			tokenNicknames: {},
+			pageTokens: {},
 			autoRefreshTimers: {},
 			refreshPromise: null,
 			parseJwt: (token) => {
@@ -142,6 +161,11 @@ export const useJWTStore = create<JWTStore>()(
 				}
 			},
 
+			isTokenForOtherGuestNickname: (nickname) => {
+				const { fileId, publicSharingToken } = useWhiteboardConfigStore.getState()
+				return !!publicSharingToken && !!get().tokens[fileId] && (get().tokenNicknames[fileId] ?? '') !== nickname
+			},
+
 			isTokenExpired: (roomId) => {
 				const { tokens, tokenExpiries } = get()
 				const token = tokens[roomId]
@@ -156,7 +180,7 @@ export const useJWTStore = create<JWTStore>()(
 			},
 
 			getJWT: async () => {
-				const { fileId } = useWhiteboardConfigStore.getState()
+				const { fileId, publicSharingToken } = useWhiteboardConfigStore.getState()
 
 				// Check if we have a persistent auth error - if so, don't try to get/refresh tokens
 				const { authError } = useCollaborationStore.getState()
@@ -200,7 +224,9 @@ export const useJWTStore = create<JWTStore>()(
 						console.warn('[JWTStore] Invalid token cleared, enforcing read-only mode until refresh completes')
 						useWhiteboardConfigStore.getState().setReadOnly(true)
 						// Continue to refresh flow below
-					} else if (!isTokenExpired(fileIdStr)) {
+					} else if (!isTokenExpired(fileIdStr)
+						&& (!publicSharingToken || get().pageTokens[fileId])
+						&& (get().tokenNicknames[fileId] ?? '') === guestNicknameFor(publicSharingToken)) {
 						// Token is valid and not expired, parse it to get payload
 						const payload = get().parseJwt(token)
 
@@ -232,7 +258,7 @@ export const useJWTStore = create<JWTStore>()(
 							useWhiteboardConfigStore.getState().setReadOnly(true)
 						}
 					} else {
-						console.log('[JWTStore] Token is expired, clearing and refreshing')
+						console.log('[JWTStore] Token is expired, was issued for another guest nickname or by an earlier page of a public link, clearing and refreshing')
 						// Clear expired token to force refresh
 						set((state) => {
 							const newTokens = { ...state.tokens }
@@ -293,8 +319,12 @@ export const useJWTStore = create<JWTStore>()(
 						? `${baseUrl}?publicSharingToken=${encodeURIComponent(publicSharingToken)}`
 						: baseUrl
 
+					// Guests are shown with the name they gave in Talk or on the share page.
+					// It goes in a header, so that it does not end up in access logs
+					const guestNickname = guestNicknameFor(publicSharingToken)
 					const response = await axios.get(url, {
 						withCredentials: true,
+						headers: guestNickname ? { 'X-NC-Nickname': encodeURIComponent(guestNickname) } : {},
 					})
 					const { token } = response.data
 
@@ -344,6 +374,14 @@ export const useJWTStore = create<JWTStore>()(
 						tokenExpiries: {
 							...state.tokenExpiries,
 							[fileId]: expiry,
+						},
+						tokenNicknames: {
+							...state.tokenNicknames,
+							[fileId]: guestNickname,
+						},
+						pageTokens: {
+							...state.pageTokens,
+							[fileId]: true,
 						},
 					}))
 
@@ -592,6 +630,8 @@ export const useJWTStore = create<JWTStore>()(
 				set({
 					tokens: {},
 					tokenExpiries: {},
+					tokenNicknames: {},
+					pageTokens: {},
 					autoRefreshTimers: {},
 				})
 
@@ -605,6 +645,7 @@ export const useJWTStore = create<JWTStore>()(
 			partialize: (state) => ({
 				tokens: state.tokens,
 				tokenExpiries: state.tokenExpiries,
+				tokenNicknames: state.tokenNicknames,
 				// Don't persist timer IDs or refresh promises as they're not valid across sessions
 				autoRefreshTimers: {},
 				refreshPromise: null,
@@ -616,6 +657,7 @@ export const useJWTStore = create<JWTStore>()(
 					return {
 						tokens: {},
 						tokenExpiries: {},
+						tokenNicknames: {},
 						autoRefreshTimers: {},
 						refreshPromise: null,
 					}
