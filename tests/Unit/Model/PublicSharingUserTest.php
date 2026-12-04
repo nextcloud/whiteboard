@@ -9,56 +9,62 @@ declare(strict_types=1);
 
 namespace OCA\Whiteboard\Model;
 
-use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Test\TestCase;
 
 final class PublicSharingUserTest extends TestCase {
-	private function l10n(): IL10N {
-		$l10n = $this->createStub(IL10N::class);
-		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters),
-		);
-		return $l10n;
-	}
-
 	public function testAGuestWithoutANicknameGetsAGeneratedName(): void {
 		$name = (new PublicSharingUser('token'))->getDisplayName();
 		$this->assertMatchesRegularExpression('/^(Anonymous|Mysterious|Incognito|Unknown|Unnamed) (User|Visitor|Guest|Collaborator|Participant)$/', $name);
 	}
 
-	public function testAGuestIsShownWithTheirNicknameMarkedAsGuest(): void {
-		$user = (new PublicSharingUser('token'))->withGuestNickname('  Jane Doe ', $this->l10n());
-		$this->assertSame('Jane Doe (guest)', $user->getDisplayName());
+	public function testAGuestIsShownWithTheirNickname(): void {
+		$user = (new PublicSharingUser('token'))->withGuestNickname("\u{00A0} Jane Doe \u{3000}");
+		$this->assertSame('Jane Doe', $user->getDisplayName());
 	}
 
 	public function testTheNicknameKeepsTheSharingToken(): void {
-		$user = (new PublicSharingUser('token'))->withGuestNickname('Jane', $this->l10n());
+		$user = (new PublicSharingUser('token'))->withGuestNickname('Jane');
 		$this->assertSame('token', $user->getPublicSharingToken());
 		$this->assertStringStartsWith('shared_token_', $user->getUID());
 	}
 
-	public function testControlAndInvisibleCharactersAreRemoved(): void {
-		$user = (new PublicSharingUser('token'))->withGuestNickname("Ja\u{202E}ne\n\t\u{200B}", $this->l10n());
-		$this->assertSame('Jane (guest)', $user->getDisplayName());
+	public function testControlAndDirectionCharactersAreRemoved(): void {
+		$user = (new PublicSharingUser('token'))->withGuestNickname("Ja\u{202E}ne\n\t\u{2066}\u{200F}\u{200B}");
+		$this->assertSame('Jane', $user->getDisplayName());
+	}
+
+	#[DataProvider('namesWithJoiners')]
+	public function testJoinersAndNewCharactersAreKept(string $nickname): void {
+		$this->assertSame($nickname, (new PublicSharingUser('token'))->withGuestNickname($nickname)->getDisplayName());
+	}
+
+	public static function namesWithJoiners(): array {
+		return [
+			'zero width non-joiner' => ["علی\u{200C}رضا"],
+			'emoji ZWJ sequence' => ["Jane \u{1F469}\u{200D}\u{1F4BB}"],
+			'emoji tag sequence' => ["Jane \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}"],
+			'character not assigned yet' => ["Jane \u{1FAEA}"],
+		];
 	}
 
 	public function testALongNicknameIsCut(): void {
-		$user = (new PublicSharingUser('token'))->withGuestNickname(str_repeat('Я', 100), $this->l10n());
-		$this->assertSame(str_repeat('Я', 64) . ' (guest)', $user->getDisplayName());
+		$user = (new PublicSharingUser('token'))->withGuestNickname(str_repeat('Я', 100));
+		$this->assertSame(str_repeat('Я', 64), $user->getDisplayName());
 	}
 
 	#[DataProvider('emptyNicknames')]
-	public function testAnEmptyNicknameKeepsTheGeneratedName(string $nickname): void {
+	public function testANicknameWithNothingVisibleKeepsTheGeneratedName(string $nickname): void {
 		$guest = new PublicSharingUser('token');
-		$this->assertSame($guest, $guest->withGuestNickname($nickname, $this->l10n()));
+		$this->assertSame($guest, $guest->withGuestNickname($nickname));
 	}
 
 	public static function emptyNicknames(): array {
 		return [
 			'empty' => [''],
 			'blank' => [" \n\t "],
-			'invisible only' => ["\u{200B}\u{202E}"],
+			'no-break spaces' => ["\u{00A0}\u{00A0}\u{202F}"],
+			'invisible only' => ["\u{200B}\u{202E}\u{200D}\u{FEFF}"],
 			'invalid UTF-8' => ["\xff\xfe"],
 		];
 	}

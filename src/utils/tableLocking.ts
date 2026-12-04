@@ -5,6 +5,7 @@
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import { userDisplayName } from './guestName.ts'
 import type { ExcalidrawImperativeAPI } from '@nextcloud/excalidraw/types'
 import type { ExcalidrawImageElement } from '@nextcloud/excalidraw/element/types'
 
@@ -127,7 +128,7 @@ export async function tryAcquireLock(
 	// Check if another user has a valid (non-expired) lock
 	if (existingLock && existingLock.uid !== user.uid && !isLockExpired(existingLock)) {
 		// Show error to user and prevent editing
-		showError(t('whiteboard', 'This table is currently being edited by {user}', { user: existingLock.displayName }))
+		showError(t('whiteboard', 'This table is currently being edited by {user}', { user: userDisplayName(existingLock.uid, existingLock.displayName) }))
 		return false
 	}
 

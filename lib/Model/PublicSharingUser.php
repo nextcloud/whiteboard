@@ -9,12 +9,18 @@ declare(strict_types=1);
 
 namespace OCA\Whiteboard\Model;
 
-use OCP\IL10N;
-
 final class PublicSharingUser implements User {
 	private const MAX_NICKNAME_LENGTH = 64;
 
-	private ?string $displayName = null;
+	/**
+	 * Control characters and the characters that change the direction of the text.
+	 * Joiners and other format characters stay, emoji and many names need them.
+	 */
+	private const REMOVED_CHARACTERS = '/[\p{Cc}\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u';
+	private const OUTER_SPACES = '/^[\p{Z}\s\x{200B}\x{FEFF}]+|[\p{Z}\s\x{200B}\x{FEFF}]+$/u';
+	private const NOTHING_VISIBLE = '/^[\p{Z}\p{Cf}\s]*$/u';
+
+	private ?string $nickname = null;
 
 	public function __construct(
 		private string $publicSharingToken,
@@ -22,18 +28,19 @@ final class PublicSharingUser implements User {
 	}
 
 	/**
-	 * The same guest with the nickname they gave in Talk or on the share page,
-	 * marked as a guest so that it cannot pass for an account.
-	 * An empty nickname keeps the generated name.
+	 * The same guest with the nickname they gave in Talk or on the share page.
+	 * The clients mark it as the name of a guest when they show it.
+	 * A nickname with nothing visible in it keeps the generated name.
 	 */
-	public function withGuestNickname(string $nickname, IL10N $l10n): self {
-		$nickname = trim((string)preg_replace('/\p{C}+/u', '', $nickname));
-		if ($nickname === '') {
+	public function withGuestNickname(string $nickname): self {
+		$nickname = $this->trim((string)preg_replace(self::REMOVED_CHARACTERS, '', $nickname));
+		$nickname = $this->trim(mb_substr($nickname, 0, self::MAX_NICKNAME_LENGTH));
+		if (preg_match(self::NOTHING_VISIBLE, $nickname) !== 0) {
 			return $this;
 		}
 
 		$user = clone $this;
-		$user->displayName = $l10n->t('%s (guest)', [mb_substr($nickname, 0, self::MAX_NICKNAME_LENGTH)]);
+		$user->nickname = $nickname;
 		return $user;
 	}
 
@@ -44,11 +51,15 @@ final class PublicSharingUser implements User {
 
 	#[\Override]
 	public function getDisplayName(): string {
-		return $this->displayName ?? $this->generateRandomDisplayName();
+		return $this->nickname ?? $this->generateRandomDisplayName();
 	}
 
 	public function getPublicSharingToken(): string {
 		return $this->publicSharingToken;
+	}
+
+	private function trim(string $text): string {
+		return (string)preg_replace(self::OUTER_SPACES, '', $text);
 	}
 
 	private function generateRandomUID(): string {
