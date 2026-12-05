@@ -9,6 +9,7 @@ OC.L10N.register(
     "Uploading…" : "Uploaden…",
     "Delete" : "Verwijder",
     "Advanced settings" : "Geavanceerde instellingen",
+    "Something went wrong, please try again" : "Er is iets misgegaan. Probeer het opnieuw",
     "Close" : "Sluit",
     "Generating…" : "Genereren…",
     "Generate" : "Genereer",
