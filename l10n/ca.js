@@ -10,6 +10,7 @@ OC.L10N.register(
     "Advanced settings" : "Paràmetres avançats",
     "Close" : "Tanca",
     "Generating…" : "Generant…",
+    "Generate" : "Genera",
     "Add reaction" : "Afegeix una reacció",
     "Recording" : "Enregistrament",
     "Insert Table" : "Insereix taula",
