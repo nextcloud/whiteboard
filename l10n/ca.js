@@ -39,6 +39,7 @@ OC.L10N.register(
     "LIVE" : "DIRECTE",
     "Following" : "S'està seguint",
     "Follow" : "Segueix",
+    "Starting…" : "S'està iniciant…",
     "Duration" : "Duració",
     "Stop recording" : "Aturar l'enregistrament",
     "Unknown user" : "Usuari desconegut",
