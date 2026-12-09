@@ -525,6 +525,17 @@ export function useCollaboration() {
 	}, [excalidrawAPI])
 
 	// --- Connection Management ---
+	// socket.io asks for the auth data at every connection, its own reconnections included,
+	// so a guest who changed the nickname meanwhile connects with a token for the new one
+	const socketAuth = useCallback((cb: (data: object) => void) => {
+		getJWT()
+			.catch((error) => {
+				console.error('[Collaboration] Failed to get a token for the connection:', error)
+				return null
+			})
+			.then((token) => cb({ token: token ?? useJWTStore.getState().tokens[fileId] ?? null, clientType }))
+	}, [getJWT, fileId, clientType])
+
 	const handleTokenRefresh = useCallback(async () => {
 		console.log('[Collaboration] Refreshing authentication token...')
 		setStatus('connecting') // Indicate attempting to connect/refresh
@@ -540,7 +551,7 @@ export function useCollaboration() {
 			}
 
 			if (currentSocket) {
-				currentSocket.auth = { token: newToken }
+				currentSocket.auth = socketAuth
 				if (!currentSocket.connected) {
 					currentSocket.connect()
 				}
@@ -552,7 +563,7 @@ export function useCollaboration() {
 			console.error('[Collaboration] Failed to refresh token or connect:', error)
 			setStatus('offline')
 		}
-	}, [getJWT, clearTokens, setStatus])
+	}, [getJWT, clearTokens, setStatus, socketAuth])
 
 	// A guest who changes their nickname, for example in Talk next to the board, shows up with it
 	// at once: the collaboration server takes the name from the token the socket connected with
@@ -565,7 +576,7 @@ export function useCollaboration() {
 				: (getGuestNickname() ?? '')
 			const socket = useCollaborationStore.getState().socket
 			if (!socket?.connected || !useJWTStore.getState().isTokenForOtherGuestNickname(nickname)) {
-				// A later connection asks for a token with the new nickname by itself
+				// A socket that is not connected gets a token with the new nickname when it connects
 				return
 			}
 			// Connect again once every listener has taken the new nickname
@@ -1127,7 +1138,7 @@ export function useCollaboration() {
 			// Check if we already have a socket instance in our ref
 			if (socketInstanceRef.current) {
 				console.log('[Collaboration] Reusing existing socket instance')
-				socketInstanceRef.current.auth = { token, clientType }
+				socketInstanceRef.current.auth = socketAuth
 				setupSocketEventHandlers(socketInstanceRef.current)
 				setSocket(socketInstanceRef.current)
 
@@ -1140,7 +1151,7 @@ export function useCollaboration() {
 			console.log('[Collaboration] Creating new socket instance')
 			const newSocket: CollaborationSocket = io<ServerToClientEvents, ClientToServerEvents>(url.origin, {
 				path,
-				auth: { token, clientType },
+				auth: socketAuth,
 				transports: ['websocket'],
 				reconnection: true, // Enable auto reconnect
 				reconnectionDelay: 1000, // Start with 1s delay
@@ -1177,6 +1188,7 @@ export function useCollaboration() {
 		getJWT, setStatus, setSocket, setupSocketEventHandlers,
 		fileId,
 		clientType,
+		socketAuth,
 	])
 
 	useEffect(() => {

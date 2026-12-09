@@ -6,6 +6,9 @@
 import { getGuestNickname, setGuestNickname } from '@nextcloud/auth'
 import { t } from '@nextcloud/l10n'
 
+// Options of t() for text that holds a name and is shown as plain text, not as HTML
+export const PLAIN_TEXT = { escape: false, sanitize: false }
+
 // Users of a public link get the id shared_<share token>_<16 hex digits> from the server
 const PUBLIC_LINK_USER_ID = /^shared_.+_[0-9a-f]{16}$/
 
@@ -30,7 +33,8 @@ export function userDisplayName(userId: string | null | undefined, name: string)
 	if (name === '' || !isPublicLinkUser(userId)) {
 		return name
 	}
-	return t('whiteboard', '{name} (guest)', { name })
+	// The name is shown as plain text, so it must not be escaped for HTML
+	return t('whiteboard', '{name} (guest)', { name }, undefined, PLAIN_TEXT)
 }
 
 // Where @nextcloud/auth keeps the nickname of a guest: the persistent browser storage of the scope "public"
@@ -48,7 +52,8 @@ export function takeGuestNicknameFromOtherTab(event: StorageEvent): void {
 		return
 	}
 	const nickname = event.newValue ?? ''
-	if (nickname !== (getGuestNickname() ?? '')) {
+	// A removed nickname is not passed on: @nextcloud/auth does not take an empty one
+	if (nickname.trim() !== '' && nickname !== (getGuestNickname() ?? '')) {
 		setGuestNickname(nickname)
 	}
 }

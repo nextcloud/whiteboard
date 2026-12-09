@@ -17,8 +17,12 @@ final class PublicSharingUser implements User {
 	 * Joiners and other format characters stay, emoji and many names need them.
 	 */
 	private const REMOVED_CHARACTERS = '/[\p{Cc}\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u';
-	private const OUTER_SPACES = '/^[\p{Z}\s\x{200B}\x{FEFF}]+|[\p{Z}\s\x{200B}\x{FEFF}]+$/u';
-	private const NOTHING_VISIBLE = '/^[\p{Z}\p{Cf}\s]*$/u';
+	/**
+	 * Letters and symbols that show as blanks: the Hangul fillers and the blank braille pattern
+	 */
+	private const BLANKS = '\x{115F}\x{1160}\x{3164}\x{FFA0}\x{2800}';
+	private const OUTER_SPACES = '/^[\p{Z}\s\x{200B}\x{FEFF}' . self::BLANKS . ']+|[\p{Z}\s\x{200B}\x{FEFF}' . self::BLANKS . ']+$/u';
+	private const NOTHING_VISIBLE = '/^[\p{Z}\p{Cf}\s' . self::BLANKS . ']*$/u';
 
 	private ?string $nickname = null;
 

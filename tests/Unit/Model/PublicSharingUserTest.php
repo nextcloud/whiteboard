@@ -48,6 +48,11 @@ final class PublicSharingUserTest extends TestCase {
 		];
 	}
 
+	public function testBlanksAroundTheNicknameAreRemoved(): void {
+		$user = (new PublicSharingUser('token'))->withGuestNickname("\u{3164}Jane\u{2800}\u{3164}\u{FFA0}\u{115F}\u{1160}");
+		$this->assertSame('Jane', $user->getDisplayName());
+	}
+
 	public function testALongNicknameIsCut(): void {
 		$user = (new PublicSharingUser('token'))->withGuestNickname(str_repeat('Я', 100));
 		$this->assertSame(str_repeat('Я', 64), $user->getDisplayName());
@@ -66,6 +71,8 @@ final class PublicSharingUserTest extends TestCase {
 			'no-break spaces' => ["\u{00A0}\u{00A0}\u{202F}"],
 			'invisible only' => ["\u{200B}\u{202E}\u{200D}\u{FEFF}"],
 			'invalid UTF-8' => ["\xff\xfe"],
+			'Hangul fillers' => ["\u{3164}\u{FFA0}\u{115F}\u{1160}"],
+			'blank braille pattern' => ["\u{2800}\u{2800}"],
 		];
 	}
 }

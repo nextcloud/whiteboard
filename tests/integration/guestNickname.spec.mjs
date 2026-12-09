@@ -21,7 +21,8 @@ vi.mock('@nextcloud/auth', () => ({
 const { useJWTStore } = await import('../../src/stores/useJwtStore.ts')
 const { useCollaborationStore } = await import('../../src/stores/useCollaborationStore.ts')
 const { useWhiteboardConfigStore } = await import('../../src/stores/useWhiteboardConfigStore.ts')
-const { isPublicLinkUser, takeGuestNicknameFromOtherTab, userDisplayName } = await import('../../src/utils/guestName.ts')
+const { PLAIN_TEXT, isPublicLinkUser, takeGuestNicknameFromOtherTab, userDisplayName } = await import('../../src/utils/guestName.ts')
+const { t } = await import('@nextcloud/l10n')
 
 const GUEST_ID = 'shared_AbC12dEf34_0123456789abcdef'
 
@@ -131,6 +132,14 @@ describe('names shown to others', () => {
 		expect(userDisplayName('alice', 'Alice')).toBe('Alice')
 	})
 
+	it('shows a name with characters of HTML as it is', () => {
+		const name = userDisplayName(GUEST_ID, "O'Brien & <Co>")
+		expect(name).toBe("O'Brien & <Co> (guest)")
+		// The presenter banner and the table lock message put the name in a text of their own
+		expect(t('whiteboard', '{presenterName} is presenting', { presenterName: name }, undefined, PLAIN_TEXT))
+			.toBe("O'Brien & <Co> (guest) is presenting")
+	})
+
 	it('leaves an empty name empty, so that the caller can fall back', () => {
 		expect(userDisplayName(GUEST_ID, '')).toBe('')
 	})
@@ -178,6 +187,13 @@ describe('a nickname changed in another tab', () => {
 
 	it('is left alone when this tab knows it already', () => {
 		takeGuestNicknameFromOtherTab(change(KEY, 'Jane'))
+		expect(setGuestNickname).not.toHaveBeenCalled()
+	})
+
+	it('is not taken when it was removed, the guest keeps the last one', () => {
+		takeGuestNicknameFromOtherTab(change(KEY, null))
+		takeGuestNicknameFromOtherTab(change(KEY, ''))
+		takeGuestNicknameFromOtherTab(change(KEY, '  '))
 		expect(setGuestNickname).not.toHaveBeenCalled()
 	})
 

@@ -18,6 +18,7 @@ import {
 import { MainMenu } from '@nextcloud/excalidraw'
 import { DraggableDialog } from './DraggableDialog'
 import { t } from '@nextcloud/l10n'
+import { PLAIN_TEXT } from '../utils/guestName.ts'
 import type { PresentationState } from '../types/presentation'
 
 type PresentationStatusProps = Pick<
@@ -129,7 +130,7 @@ const PresentationStatus = memo(function PresentationStatus({
 				<div className="presentation-status__content">
 					<Icon path={mdiAccount} size={1} />
 					<div className="presentation-status__info">
-						<div className="presentation-status__title">{t('whiteboard', '{presenterName} is presenting', { presenterName })}</div>
+						<div className="presentation-status__title">{t('whiteboard', '{presenterName} is presenting', { presenterName }, undefined, PLAIN_TEXT)}</div>
 						<div className="presentation-status__duration">{duration}</div>
 					</div>
 					<button
@@ -187,9 +188,9 @@ export const PresentationMenuItem = memo(function PresentationMenuItem({
 		tooltip = t('whiteboard', 'Starting presentation….')
 	} else if (isPresentationMode && presenterName) {
 		icon = mdiPresentation
-		text = t('whiteboard', '{presenterName} is presenting', { presenterName })
+		text = t('whiteboard', '{presenterName} is presenting', { presenterName }, undefined, PLAIN_TEXT)
 		className += ' presentation-button--watching'
-		tooltip = t('whiteboard', '{presenterName} is currently presenting. Others will follow their viewport.', { presenterName })
+		tooltip = t('whiteboard', '{presenterName} is currently presenting. Others will follow their viewport.', { presenterName }, undefined, PLAIN_TEXT)
 	} else if (!isConnected) {
 		className += ' presentation-button--disconnected'
 		text = t('whiteboard', 'Start Presentation (Offline)')
