@@ -9,6 +9,7 @@ OC.L10N.register(
     "Delete" : "Изтриване",
     "Advanced settings" : "Допълнителни настройки",
     "Close" : "Затваряне",
+    "Generating…" : "Генериране…",
     "Recording" : "Записване",
     "Insert Table" : "Вмъкване на таблица",
     "Cancel" : "Cancel",
