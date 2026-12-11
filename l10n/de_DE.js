@@ -270,7 +270,7 @@ OC.L10N.register(
     "End voting" : "Abstimmung beenden",
     "Add as drawing" : "Als Zeichnung hinzufügen",
     "Status" : "Status",
-    "Open" : "Offene",
+    "Open" : "Offen",
     "Closed" : "Geschlossen",
     "Vote" : "Abstimmen",
     "Voted" : "Abgestimmt",
