@@ -12,6 +12,7 @@ import { useJWTStore } from '../stores/useJwtStore'
 import type { PresentationState } from '../types/presentation'
 import type { CollaborationSocket } from '../types/collaboration'
 import { t } from '@nextcloud/l10n'
+import { userDisplayName } from '../utils/guestName.ts'
 
 interface UsePresentationProps {
 	fileId: number
@@ -231,7 +232,7 @@ export function usePresentation({ fileId }: UsePresentationProps): PresentationS
 				isPresentationMode: true,
 				presentationStartTime: Date.now(),
 			})
-			setPresenterName(data.username)
+			setPresenterName(userDisplayName(data.userId, data.username))
 		}
 
 		const handleUserStoppedPresenting = () => {
