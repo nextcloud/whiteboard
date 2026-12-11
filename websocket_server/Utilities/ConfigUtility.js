@@ -101,13 +101,25 @@ const Config = {
 		return GeneralUtility.normalizeUrlPath(process.env.NEXTCLOUD_URL || DEFAULT_NEXTCLOUD_URL)
 	},
 
-	get CORS_ORIGINS() {
-		const fullUrl = new URL(this.NEXTCLOUD_URL)
-		const baseOrigin = `${fullUrl.protocol}//${fullUrl.host}`
-		const origins = [this.NEXTCLOUD_URL]
+	// Other hostnames of the same Nextcloud, comma separated (e.g. an internal and an external name)
+	get NEXTCLOUD_ADDITIONAL_URLS() {
+		return (process.env.NEXTCLOUD_ADDITIONAL_URLS || '')
+			.split(',')
+			.map((url) => url.trim())
+			.filter((url) => url !== '')
+			.map((url) => GeneralUtility.normalizeUrlPath(url))
+	},
 
-		if (baseOrigin !== this.NEXTCLOUD_URL) {
-			origins.push(baseOrigin)
+	get CORS_ORIGINS() {
+		const origins = []
+		for (const url of [this.NEXTCLOUD_URL, ...this.NEXTCLOUD_ADDITIONAL_URLS]) {
+			const fullUrl = new URL(url)
+			const baseOrigin = `${fullUrl.protocol}//${fullUrl.host}`
+			for (const origin of [url, baseOrigin]) {
+				if (!origins.includes(origin)) {
+					origins.push(origin)
+				}
+			}
 		}
 
 		return origins

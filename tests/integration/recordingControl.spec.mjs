@@ -10,7 +10,7 @@ import { createConfigMock } from './configMock.js'
 const recorders = vi.hoisted(() => [])
 
 vi.mock('../../websocket_server/Utilities/ConfigUtility.js', () => ({
-	default: createConfigMock({ NEXTCLOUD_URL: 'https://cloud.example', JWT_SECRET_KEY: 'secret' }),
+	default: createConfigMock({ NEXTCLOUD_URL: 'https://cloud.example', NEXTCLOUD_ADDITIONAL_URLS: ['https://cloud.internal'], JWT_SECRET_KEY: 'secret' }),
 }))
 
 vi.mock('../../websocket_server/Utilities/PuppeteerUtility.js', () => ({
@@ -54,8 +54,8 @@ function userToken(claims = {}) {
 	return jwt.sign({ userid: 'teacher', fileId: 42, isFileReadOnly: false, user: { id: 'teacher', name: 'Teacher' }, ...claims }, 'secret', { expiresIn: 60 })
 }
 
-function startData(token) {
-	return { fileId: 42, recordingUrl: `https://cloud.example/apps/whiteboard/recording/42/teacher?token=${token}`, uploadToken: token }
+function startData(token, origin = 'https://cloud.example', path = '/apps/whiteboard/recording/42/teacher') {
+	return { fileId: 42, recordingUrl: `${origin}${path}?token=${token}&lang=nl`, uploadToken: token }
 }
 
 function setup({ sockets = { 'tab-1': 'teacher' }, readOnly = [], recordingClients = [] } = {}) {
@@ -154,6 +154,31 @@ describe('RecordingControlService', () => {
 
 		await vi.advanceTimersByTimeAsync(15 * 60 * 1000)
 		expect(recorders[0].updateToken).toHaveBeenCalledOnce()
+	})
+
+	it('opens the board on NEXTCLOUD_URL for a user on another hostname of Nextcloud', async () => {
+		const { service, socket, events } = setup()
+
+		await service.startRecording(socket('tab-1'), startData(userToken(), 'https://cloud.internal', '/index.php/apps/whiteboard/recording/42/teacher'))
+		const botUrl = new URL(recorders[0].url)
+		expect(`${botUrl.origin}${botUrl.pathname}`).toBe('https://cloud.example/index.php/apps/whiteboard/recording/42/teacher')
+		expect(botUrl.searchParams.get('lang')).toBe('nl')
+		expect(events('recording-started')).toHaveLength(1)
+	})
+
+	it('refuses a recording URL of an unknown hostname or another page', async () => {
+		const { service, socket, events } = setup()
+
+		await service.startRecording(socket('tab-1'), startData(userToken(), 'https://evil.example'))
+		await service.startRecording(socket('tab-1'), startData(userToken(), 'https://cloud.internal', '/apps/whiteboard/recording/43/teacher'))
+		await service.startRecording(socket('tab-1'), startData(userToken(), 'https://cloud.internal', '/apps/files/'))
+		expect(recorders).toHaveLength(0)
+		expect(events('recording-started')).toHaveLength(0)
+		expect(events('recording-error').map((e) => e.payload)).toEqual([
+			'Invalid recording URL: does not match NEXTCLOUD_URL or NEXTCLOUD_ADDITIONAL_URLS',
+			'Invalid recording URL: unexpected path',
+			'Invalid recording URL: unexpected path',
+		])
 	})
 
 	it('does not give a writable token to a read-only socket of the recording user', async () => {
