@@ -86,12 +86,21 @@ export default class RecordingControlService {
 				throw new Error('Invalid recording URL')
 			}
 
-			const allowedOrigin = new URL(Config.NEXTCLOUD_URL).origin
 			const recordingUrlParsed = new URL(recordingUrl)
 
-			if (recordingUrlParsed.origin !== allowedOrigin) {
-				throw new Error('Invalid recording URL: does not match configured NEXTCLOUD_URL')
+			if (!Config.CORS_ORIGINS.includes(recordingUrlParsed.origin)) {
+				throw new Error('Invalid recording URL: does not match NEXTCLOUD_URL or NEXTCLOUD_ADDITIONAL_URLS')
 			}
+
+			// The user may use any hostname of Nextcloud, but the bot always opens the board on NEXTCLOUD_URL,
+			// so the container needs to reach only one hostname
+			const recordingPath = recordingUrlParsed.pathname.match(/\/(?:index\.php\/)?apps\/whiteboard\/recording\/([^/]+)\/[^/]+$/)
+			if (!recordingPath || recordingPath[1] !== roomID) {
+				throw new Error('Invalid recording URL: unexpected path')
+			}
+			const nextcloudUrl = new URL(Config.NEXTCLOUD_URL)
+			const botPageUrl = new URL(`${nextcloudUrl.origin}${nextcloudUrl.pathname.replace(/\/$/, '')}${recordingPath[0]}`)
+			botPageUrl.search = recordingUrlParsed.search
 
 			if (recordingUrlParsed.searchParams.get('token') !== uploadToken) {
 				throw new Error('Invalid recording URL: token mismatch')
@@ -124,7 +133,7 @@ export default class RecordingControlService {
 				throw new Error('Unauthorized')
 			}
 			// The bot only watches the board, with a token the backend keeps renewing
-			const botRecordingUrl = new URL(recordingUrl)
+			const botRecordingUrl = botPageUrl
 			botRecordingUrl.searchParams.set('token', signRecordingToken(claims, { readOnly: true }))
 
 			const ownRecorder = new RecordingService()
@@ -135,7 +144,7 @@ export default class RecordingControlService {
 				this.#handleRecorderError(errorRecordingKey, ownRecorder)
 					.catch((error) => console.error(`[${sessionKey}] Ending the failed recording failed:`, error))
 			})
-			console.log(`[${sessionKey}] Initializing recording at ${withoutToken(recordingUrl)}`)
+			console.log(`[${sessionKey}] Initializing recording at ${withoutToken(botRecordingUrl.toString())}`)
 
 			if (!await recorder.init(botRecordingUrl.toString(), roomID, socketData.user.id)) {
 				throw new Error('Recorder initialization failed')
