@@ -558,6 +558,10 @@ export default function App({
 		)
 	}, [orgLibraries, toggleOrgLibrary])
 
+	const libraryMenuEmptyHint = loadState('whiteboard', 'disableExternalLibraries', false)
+		? t('whiteboard', 'Select an item on the canvas to add it here, or switch on organization libraries in Manage libraries below.')
+		: t('whiteboard', 'Select an item on the canvas to add it here, or find organization and community libraries in Manage libraries below.')
+
 	const handleSaveAsCanvasTemplate = useCallback(() => {
 		if (isReadOnly || isVersionPreview) {
 			return
@@ -804,6 +808,7 @@ export default function App({
 					langCode={lang}
 					libraryReturnUrl={libraryReturnUrl}
 					libraryMenuTitle={t('whiteboard', 'My library')}
+					libraryMenuEmptyHint={orgLibraries?.length ? libraryMenuEmptyHint : undefined}
 					renderLibraryBrowseButton={renderLibraryBrowseButton}
 					onLibrarySaveAs={(isReadOnly || isVersionPreview) ? undefined : handleLibrarySaveAs}
 					onSaveAsCanvasTemplate={(isReadOnly || isVersionPreview) ? undefined : handleSaveAsCanvasTemplate}
