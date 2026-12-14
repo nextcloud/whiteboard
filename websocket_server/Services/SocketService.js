@@ -53,11 +53,13 @@ export default class SocketService {
 
 	// Debug method to check presentation sessions state
 	async debugPresentationSessions() {
-		const keys = await this.roomStateStore.listValueKeys('room:*:presentation')
 		const sessions = []
-		for (const key of keys) {
+		for (const roomId of await this.clusterService.listActiveRooms()) {
+			const key = this.clusterService.getPresentationKey(roomId)
 			const value = await this.roomStateStore.getValue(key)
-			sessions.push([key, value])
+			if (value) {
+				sessions.push([key, value])
+			}
 		}
 		console.log('Active presentation sessions:', sessions)
 		return sessions

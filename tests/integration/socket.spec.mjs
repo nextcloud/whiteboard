@@ -343,12 +343,16 @@ describe('Socket handling', () => {
 			const started = waitFor(bob, 'user-started-presenting')
 			alice.emit('presentation-start', { fileId: '790', userId: 'alice' })
 			await within(started)
+			expect(await serverManager.socketService.clusterService.listActiveRooms()).toContain('790')
 
 			const stopped = waitFor(bob, 'user-stopped-presenting')
 			alice.disconnect()
 
 			expect(await within(stopped)).toMatchObject({ userId: 'alice' })
 			bob.disconnect()
+			await vi.waitFor(async () => {
+				expect(await serverManager.socketService.clusterService.listActiveRooms()).not.toContain('790')
+			})
 		})
 
 		it('keeps the timer of a board when its only user leaves and comes back', async () => {

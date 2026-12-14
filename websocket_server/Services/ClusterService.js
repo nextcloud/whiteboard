@@ -5,6 +5,10 @@
 
 /* eslint-disable no-console */
 
+import crypto from 'crypto'
+
+const ACTIVE_ENTRIES_KEY = 'cluster:active'
+
 export default class ClusterService {
 
 	constructor({
@@ -42,14 +46,6 @@ export default class ClusterService {
 
 	getRoomSyncerKey(roomId) {
 		return `room:${roomId}:syncer`
-	}
-
-	extractRoomId(key, suffix) {
-		const parts = key.split(':')
-		if (parts.length < 3) return null
-		if (parts[0] !== 'room') return null
-		if (parts[parts.length - 1] !== suffix) return null
-		return parts.slice(1, -1).join(':')
 	}
 
 	buildHeartbeatKey(nodeId) {
@@ -171,6 +167,45 @@ export default class ClusterService {
 		}
 	}
 
+	async listActiveRooms() {
+		const entries = await this.roomStateStore.getIndexEntries(ACTIVE_ENTRIES_KEY)
+		return [...new Set(entries.map(({ value }) => value.r))]
+	}
+
+	#presentationField(roomId) {
+		return `p:${roomId}`
+	}
+
+	#recordingField(roomId, userId) {
+		return `r:${roomId}\0${userId}`
+	}
+
+	#syncerField(roomId) {
+		return `s:${roomId}`
+	}
+
+	// Called after the state key is written. The fresh token makes the entry
+	// differ from any copy read earlier, so a pending removal of that copy fails.
+	async #trackEntry(field, { kind, roomId, userId, nodeId }) {
+		await this.roomStateStore.setIndexEntry(ACTIVE_ENTRIES_KEY, field, {
+			k: kind,
+			r: String(roomId),
+			...(userId === undefined ? {} : { u: String(userId) }),
+			n: nodeId,
+			e: this.sessionTtl ? Date.now() + this.sessionTtl : null,
+			t: crypto.randomUUID(),
+		})
+	}
+
+	async #untrackEntry(field, clearState) {
+		const expected = await this.roomStateStore.getIndexEntryRaw(ACTIVE_ENTRIES_KEY, field)
+		const result = await clearState()
+		if (expected !== null) {
+			await this.roomStateStore.deleteIndexEntryIfEquals(ACTIVE_ENTRIES_KEY, field, expected)
+		}
+		return result
+	}
+
 	async getPresentation(roomId) {
 		return this.roomStateStore.getValue(this.getPresentationKey(roomId), {
 			isStale: async (value) => value?.nodeId && !(await this.isNodeAlive(value.nodeId)),
@@ -185,11 +220,17 @@ export default class ClusterService {
 		await this.roomStateStore.setValue(this.getPresentationKey(roomId), payload, {
 			ttlMs: this.sessionTtl,
 		})
+		await this.#trackEntry(this.#presentationField(roomId), {
+			kind: 'presentation',
+			roomId,
+			nodeId: payload.nodeId,
+		})
 		return payload
 	}
 
 	async clearPresentation(roomId) {
-		await this.roomStateStore.deleteValue(this.getPresentationKey(roomId))
+		const key = this.getPresentationKey(roomId)
+		await this.#untrackEntry(this.#presentationField(roomId), () => this.roomStateStore.deleteValue(key))
 	}
 
 	async getRecordingState(roomId) {
@@ -212,11 +253,18 @@ export default class ClusterService {
 		await this.roomStateStore.setHashEntry(this.getRecordingKey(roomId), userId, payload, {
 			ttlMs: this.sessionTtl,
 		})
+		await this.#trackEntry(this.#recordingField(roomId, userId), {
+			kind: 'recording',
+			roomId,
+			userId,
+			nodeId: payload.nodeId,
+		})
 		return payload
 	}
 
 	async removeRecordingEntry(roomId, userId) {
-		return this.roomStateStore.deleteHashEntry(this.getRecordingKey(roomId), userId)
+		const key = this.getRecordingKey(roomId)
+		return this.#untrackEntry(this.#recordingField(roomId, userId), () => this.roomStateStore.deleteHashEntry(key, userId))
 	}
 
 	async getSyncer(roomId) {
@@ -231,136 +279,95 @@ export default class ClusterService {
 			{ userId, nodeId: this.nodeId },
 			{ ttlMs: this.sessionTtl },
 		)
+		await this.#trackEntry(this.#syncerField(roomId), { kind: 'syncer', roomId, nodeId: this.nodeId })
 	}
 
 	async trySetSyncer(roomId, userId) {
-		return this.roomStateStore.setValueIfNotExists(
+		const elected = await this.roomStateStore.setValueIfNotExists(
 			this.getRoomSyncerKey(roomId),
 			{ userId, nodeId: this.nodeId },
 			{ ttlMs: this.sessionTtl },
 		)
+		if (elected) {
+			await this.#trackEntry(this.#syncerField(roomId), { kind: 'syncer', roomId, nodeId: this.nodeId })
+		}
+		return elected
 	}
 
 	async clearSyncer(roomId) {
-		await this.roomStateStore.deleteValue(this.getRoomSyncerKey(roomId))
+		const key = this.getRoomSyncerKey(roomId)
+		await this.#untrackEntry(this.#syncerField(roomId), () => this.roomStateStore.deleteValue(key))
 	}
 
 	async sweep() {
-		const presentationsCleared = []
-		const recordingsCleared = []
-		const syncersCleared = []
-
-		const presentationKeys = await this.roomStateStore.listValueKeys('room:*:presentation')
-		for (const key of presentationKeys) {
-			const session = await this.roomStateStore.getValue(key)
-			if (!session?.nodeId) continue
-			if (await this.isNodeAlive(session.nodeId)) continue
-
-			const roomId = this.extractRoomId(key, 'presentation')
-			if (!roomId) continue
-
-			await this.clearPresentation(roomId)
-			presentationsCleared.push({
-				roomId,
-				presenterId: session.presenterId,
-				presenterName: session.presenterName,
-			})
-		}
-
-		const recordingKeys = await this.roomStateStore.listHashKeys('room:*:recording')
-		for (const key of recordingKeys) {
-			const roomId = this.extractRoomId(key, 'recording')
-			if (!roomId) continue
-
-			const state = await this.roomStateStore.getHash(key)
-			for (const entry of Object.values(state)) {
-				if (!entry?.nodeId) {
-					continue
-				}
-				if (await this.isNodeAlive(entry.nodeId)) {
-					continue
-				}
-				await this.removeRecordingEntry(roomId, entry.userId)
-				recordingsCleared.push({
-					roomId,
-					userId: entry.userId,
-					username: entry.username,
-				})
+		const alive = new Map()
+		const isOwnerGone = async (nodeId) => {
+			if (!alive.has(nodeId)) {
+				alive.set(nodeId, this.isNodeAlive(nodeId))
 			}
+			return !(await alive.get(nodeId))
 		}
-
-		const syncerKeys = await this.roomStateStore.listValueKeys('room:*:syncer')
-		for (const key of syncerKeys) {
-			const roomId = this.extractRoomId(key, 'syncer')
-			if (!roomId) continue
-
-			const syncer = await this.roomStateStore.getValue(key)
-			if (!syncer?.nodeId) continue
-			if (await this.isNodeAlive(syncer.nodeId)) continue
-
-			await this.clearSyncer(roomId)
-			syncersCleared.push({
-				roomId,
-				userId: syncer.userId,
-			})
-		}
-
-		return { presentationsCleared, recordingsCleared, syncersCleared }
+		return this.#clearEntries(isOwnerGone, { pruneExpired: true })
 	}
 
 	async clearNodeState(nodeId) {
+		return this.#clearEntries((ownerId) => ownerId === nodeId, { pruneExpired: false })
+	}
+
+	// Reads the index once. Only an entry whose node is gone, or whose time is
+	// up, costs a read of its state key, so a sweep of healthy rooms costs one
+	// heartbeat check per node.
+	async #clearEntries(isOwnerGone, { pruneExpired }) {
 		const presentationsCleared = []
 		const recordingsCleared = []
 		const syncersCleared = []
 
-		const presentationKeys = await this.roomStateStore.listValueKeys('room:*:presentation')
-		for (const key of presentationKeys) {
-			const session = await this.roomStateStore.getValue(key)
-			if (!session?.nodeId || session.nodeId !== nodeId) continue
+		for (const { field, raw, value: entry } of await this.roomStateStore.getIndexEntries(ACTIVE_ENTRIES_KEY)) {
+			const ownerGone = !!entry.n && await isOwnerGone(entry.n)
+			const expired = pruneExpired && !!entry.e && Date.now() >= entry.e
+			if (!ownerGone && !expired) {
+				continue
+			}
 
-			const roomId = this.extractRoomId(key, 'presentation')
-			if (!roomId) continue
-
-			await this.clearPresentation(roomId)
-			presentationsCleared.push({
-				roomId,
-				presenterId: session.presenterId,
-				presenterName: session.presenterName,
-			})
-		}
-
-		const recordingKeys = await this.roomStateStore.listHashKeys('room:*:recording')
-		for (const key of recordingKeys) {
-			const roomId = this.extractRoomId(key, 'recording')
-			if (!roomId) continue
-
-			const state = await this.roomStateStore.getHash(key)
-			for (const entry of Object.values(state)) {
-				if (!entry?.nodeId || entry.nodeId !== nodeId) {
+			const roomId = entry.r
+			if (entry.k === 'presentation') {
+				const session = await this.roomStateStore.getValue(this.getPresentationKey(roomId))
+				if (session?.nodeId && await isOwnerGone(session.nodeId)) {
+					await this.roomStateStore.deleteValue(this.getPresentationKey(roomId))
+					presentationsCleared.push({
+						roomId,
+						presenterId: session.presenterId,
+						presenterName: session.presenterName,
+					})
+				} else if (session && !ownerGone) {
 					continue
 				}
-				await this.removeRecordingEntry(roomId, entry.userId)
-				recordingsCleared.push({
-					roomId,
-					userId: entry.userId,
-					username: entry.username,
-				})
+			} else if (entry.k === 'recording') {
+				const recording = (await this.roomStateStore.getHash(this.getRecordingKey(roomId)))[entry.u]
+				if (recording?.nodeId && await isOwnerGone(recording.nodeId)) {
+					await this.roomStateStore.deleteHashEntry(this.getRecordingKey(roomId), recording.userId)
+					recordingsCleared.push({
+						roomId,
+						userId: recording.userId,
+						username: recording.username,
+					})
+				} else if (recording && !ownerGone) {
+					continue
+				}
+			} else if (entry.k === 'syncer') {
+				const syncer = await this.roomStateStore.getValue(this.getRoomSyncerKey(roomId))
+				if (syncer?.nodeId && await isOwnerGone(syncer.nodeId)) {
+					await this.roomStateStore.deleteValue(this.getRoomSyncerKey(roomId))
+					syncersCleared.push({
+						roomId,
+						userId: syncer.userId,
+					})
+				} else if (syncer && !ownerGone) {
+					continue
+				}
 			}
-		}
 
-		const syncerKeys = await this.roomStateStore.listValueKeys('room:*:syncer')
-		for (const key of syncerKeys) {
-			const roomId = this.extractRoomId(key, 'syncer')
-			if (!roomId) continue
-
-			const syncer = await this.roomStateStore.getValue(key)
-			if (!syncer?.nodeId || syncer.nodeId !== nodeId) continue
-
-			await this.clearSyncer(roomId)
-			syncersCleared.push({
-				roomId,
-				userId: syncer.userId,
-			})
+			await this.roomStateStore.deleteIndexEntryIfEquals(ACTIVE_ENTRIES_KEY, field, raw)
 		}
 
 		return { presentationsCleared, recordingsCleared, syncersCleared }

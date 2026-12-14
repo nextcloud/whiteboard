@@ -537,16 +537,12 @@ describe('Multi node websocket cluster with redis streams', () => {
 
 	it('removes stale presentation entries during the cluster sweep', async () => {
 		const roomID = 'room-stale-presentation'
-		await serverB.socketService.roomStateStore.setValue(
-			`room:${roomID}:presentation`,
-			{
-				presenterId: 'ghost',
-				presenterName: 'Ghost',
-				nodeId: 'ghost-node',
-				startTime: Date.now() - 1000,
-			},
-			{ ttlMs: Config.SESSION_TTL },
-		)
+		await serverB.socketService.setPresentationSession(roomID, {
+			presenterId: 'ghost',
+			presenterName: 'Ghost',
+			nodeId: 'ghost-node',
+			startTime: Date.now() - 1000,
+		})
 
 		await serverB.socketService.runSweep()
 
@@ -615,8 +611,16 @@ describe('Multi node websocket cluster with redis streams', () => {
 		expect(presentationSession?.presenterId).toBe('presenter')
 	})
 
-	it('cleans stale recording entries from dead nodes before notifying joiners', async () => {
+	it('cleans stale recording and presentation entries from dead nodes before notifying joiners', async () => {
 		const roomID = 'room-stale-recording'
+
+		// written by an older server, which kept no index of active rooms
+		await serverB.socketService.roomStateStore.setValue(`room:${roomID}:presentation`, {
+			presenterId: 'ghost-user',
+			presenterName: 'Ghost',
+			nodeId: 'ghost-node',
+			startTime: Date.now() - 2000,
+		})
 
 		await serverA.socketService.setRecordingEntry(roomID, 'ghost-user', {
 			userId: 'ghost-user',
@@ -633,18 +637,22 @@ describe('Multi node websocket cluster with redis streams', () => {
 		viewerSocket.emit('join-room', roomID)
 		await waitFor(viewerSocket, 'sync-designate')
 
-		const noRecordingNotice = new Promise((resolve, reject) => {
+		const noStaleNotice = new Promise((resolve, reject) => {
 			const timer = setTimeout(resolve, 1200)
 			viewerSocket.once('user-started-recording', () => {
 				clearTimeout(timer)
 				reject(new Error('Stale recording should not be emitted'))
 			})
+			viewerSocket.once('user-started-presenting', () => {
+				clearTimeout(timer)
+				reject(new Error('Stale presentation should not be emitted'))
+			})
 		})
 
-		await noRecordingNotice
+		await noStaleNotice
 
-		const recordingKey = `${serverB.socketDataStorage.strategy.prefix}room:${roomID}:recording`
-		const remaining = await serverB.redisClient.hLen(recordingKey)
-		expect(remaining).toBe(0)
+		const prefix = serverB.socketDataStorage.strategy.prefix
+		expect(await serverB.redisClient.hLen(`${prefix}room:${roomID}:recording`)).toBe(0)
+		expect(await serverB.redisClient.exists(`${prefix}room:${roomID}:presentation`)).toBe(0)
 	})
 })

@@ -3,6 +3,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// Deletes the field only while it still holds the expected value, so an entry
+// rewritten since it was read is kept. It touches one key, as Redis Cluster needs.
+const DELETE_INDEX_ENTRY_IF_EQUALS = `
+if redis.call('HGET', KEYS[1], ARGV[1]) == ARGV[2] then
+	return redis.call('HDEL', KEYS[1], ARGV[1])
+end
+return 0
+`
+
 export default class RoomStateStore {
 
 	constructor({ redisClient = null, prefix = 'state_', defaultTtlMs = null } = {}) {
@@ -11,6 +20,7 @@ export default class RoomStateStore {
 		this.defaultTtlMs = defaultTtlMs
 		this.memoryStore = new Map()
 		this.memoryHashes = new Map()
+		this.memoryIndexes = new Map()
 	}
 
 	shouldUseRedis() {
@@ -47,47 +57,93 @@ export default class RoomStateStore {
 		}
 	}
 
-	#matchesPattern(key, pattern) {
-		if (!pattern || pattern === '*') {
-			return true
+	async setIndexEntry(key, field, value) {
+		const fullKey = this.#fullKey(key)
+		const raw = this.#stringify(value)
+
+		if (this.shouldUseRedis()) {
+			try {
+				await this.redisClient.hSet(fullKey, String(field), raw)
+				return
+			} catch (error) {
+				if (this.#isClientClosedError(error)) {
+					return
+				}
+				throw error
+			}
 		}
-		const escaped = pattern.replace(/[-/\\^$+?.()|[\]{}]/g, '\\$&')
-		const regex = new RegExp(`^${escaped.replace(/\*/g, '.*')}$`)
-		return regex.test(key)
+
+		const entries = this.memoryIndexes.get(fullKey) || new Map()
+		entries.set(String(field), raw)
+		this.memoryIndexes.set(fullKey, entries)
 	}
 
-	async listValueKeys(matchPattern = '*') {
+	async getIndexEntryRaw(key, field) {
+		const fullKey = this.#fullKey(key)
+
 		if (this.shouldUseRedis()) {
-			const keys = []
-			const fullMatch = this.#fullKey(matchPattern)
-			for await (const batch of this.redisClient.scanIterator({ MATCH: fullMatch })) {
-				for (const key of batch) {
-					keys.push(key.slice(this.prefix.length))
+			try {
+				return await this.redisClient.hGet(fullKey, String(field)) ?? null
+			} catch (error) {
+				if (this.#isClientClosedError(error)) {
+					return null
 				}
+				throw error
 			}
-			return keys
 		}
 
-		return Array.from(this.memoryStore.keys())
-			.map((key) => key.slice(this.prefix.length))
-			.filter((key) => this.#matchesPattern(key, matchPattern))
+		return this.memoryIndexes.get(fullKey)?.get(String(field)) ?? null
 	}
 
-	async listHashKeys(matchPattern = '*') {
+	async getIndexEntries(key) {
+		const fullKey = this.#fullKey(key)
+		let raws
+
 		if (this.shouldUseRedis()) {
-			const keys = []
-			const fullMatch = this.#fullKey(matchPattern)
-			for await (const batch of this.redisClient.scanIterator({ MATCH: fullMatch })) {
-				for (const key of batch) {
-					keys.push(key.slice(this.prefix.length))
+			try {
+				raws = Object.entries(await this.redisClient.hGetAll(fullKey))
+			} catch (error) {
+				if (this.#isClientClosedError(error)) {
+					return []
 				}
+				throw error
 			}
-			return keys
+		} else {
+			raws = Array.from(this.memoryIndexes.get(fullKey) || [])
 		}
 
-		return Array.from(this.memoryHashes.keys())
-			.map((key) => key.slice(this.prefix.length))
-			.filter((key) => this.#matchesPattern(key, matchPattern))
+		return raws
+			.map(([field, raw]) => ({ field, raw, value: this.#parse(raw) }))
+			.filter((entry) => entry.value !== null)
+	}
+
+	async deleteIndexEntryIfEquals(key, field, expectedRaw) {
+		const fullKey = this.#fullKey(key)
+
+		if (this.shouldUseRedis()) {
+			try {
+				const removed = await this.redisClient.eval(DELETE_INDEX_ENTRY_IF_EQUALS, {
+					keys: [fullKey],
+					arguments: [String(field), expectedRaw],
+				})
+				return removed === 1
+			} catch (error) {
+				if (this.#isClientClosedError(error)) {
+					return false
+				}
+				throw error
+			}
+		}
+
+		const entries = this.memoryIndexes.get(fullKey)
+		if (entries?.get(String(field)) !== expectedRaw) {
+			return false
+		}
+		entries.delete(String(field))
+		if (entries.size === 0) {
+			this.memoryIndexes.delete(fullKey)
+		}
+		return true
 	}
 
 	async getValue(key, { isStale } = {}) {
