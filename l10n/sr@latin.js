@@ -17,6 +17,7 @@ OC.L10N.register(
     "Offline" : "Van mreže",
     "Online" : "Na mreži",
     "File" : "Fajl",
+    "Saving…" : "Snimam…",
     "Finished" : "Završeno",
     "Reset" : "Resetuj"
 },
