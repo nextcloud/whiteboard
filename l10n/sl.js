@@ -9,6 +9,7 @@ OC.L10N.register(
     "Delete" : "Izbriši",
     "Advanced settings" : "Napredne nastavitve",
     "Close" : "Zapri",
+    "Generating…" : "Poteka ustvarjanje…",
     "Recording" : "Snemanje",
     "Cancel" : "Prekliči",
     "Update" : "Posodobi",

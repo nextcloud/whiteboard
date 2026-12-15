@@ -15,6 +15,8 @@ import { useCollaborationStore } from './useCollaborationStore'
 
 const TOKEN_REFRESH_BUFFER = 90
 const REFRESH_RETRY_DELAY = 30_000
+// JWTConsts::EXPIRATION_TIME in Nextcloud, RECORDING_TOKEN_LIFETIME_SECONDS in the collaboration server
+const TOKEN_LIFETIME = 15 * 60
 
 function isTokenFormatValid(token: string): boolean {
 	const parts = token.split('.')
@@ -23,12 +25,13 @@ function isTokenFormatValid(token: string): boolean {
 
 /**
  * When a token expires by this device's clock. The times in the token come
- * from the server clock, which can differ from the device clock.
+ * from the server clock, which can differ from the device clock. A recording
+ * token is issued a minute in the past, so exp - iat is longer than it lasts.
  *
  * @param payload - Payload of the token, received just now
  */
 export function localTokenExpiry(payload: Pick<JwtPayload, 'iat' | 'exp'>): number {
-	return Math.floor(Date.now() / 1000) + payload.exp - payload.iat
+	return Math.floor(Date.now() / 1000) + Math.min(payload.exp - payload.iat, TOKEN_LIFETIME)
 }
 
 interface JwtPayload {

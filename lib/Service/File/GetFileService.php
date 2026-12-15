@@ -12,6 +12,9 @@ namespace OCA\Whiteboard\Service\File;
 use OCP\Files\File;
 
 interface GetFileService {
+	/**
+	 * @throws \OCP\Files\NotFoundException when the file is missing or not a whiteboard
+	 */
 	public function getFile(): File;
 
 	public function isFileReadOnly(): bool;

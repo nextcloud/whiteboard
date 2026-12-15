@@ -58,9 +58,11 @@ class WhiteboardControllerTest extends TestCase {
 		int $whiteboardFilePermissions = Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE,
 		array $jwtClaims = [],
 		bool $syncLockBusy = false,
+		string $mimetype = 'application/vnd.excalidraw+json',
+		string $name = 'Board.whiteboard',
 	): WhiteboardController {
 		$request = $this->createMock(IRequest::class);
-		$jwt = JWT::encode(['userid' => self::UID, 'exp' => time() + 300] + $jwtClaims, self::SECRET, JWTConsts::JWT_ALGORITHM);
+		$jwt = JWT::encode(array_filter($jwtClaims + ['userid' => self::UID, 'fileId' => 123, 'exp' => time() + 300], static fn ($claim) => $claim !== null), self::SECRET, JWTConsts::JWT_ALGORITHM);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => $name === 'Authorization' ? 'Bearer ' . $jwt : '');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
 
@@ -99,6 +101,8 @@ class WhiteboardControllerTest extends TestCase {
 		$this->whiteboardFile = $whiteboardFile;
 		$whiteboardFile->method('getId')->willReturn(123);
 		$whiteboardFile->method('getPermissions')->willReturn($whiteboardFilePermissions);
+		$whiteboardFile->method('getMimetype')->willReturn($mimetype);
+		$whiteboardFile->method('getName')->willReturn($name);
 		$whiteboardFile->method('getContent')->willReturn('{"elements":[],"files":[]}');
 		$userFolder->method('getFirstNodeById')->willReturn($whiteboardFile);
 		$userFolder->method('getById')->willReturn([$whiteboardFile]);
@@ -145,6 +149,83 @@ class WhiteboardControllerTest extends TestCase {
 			$cacheFactory,
 			$groupManager,
 		);
+	}
+
+	public function testShowReturnsBoard(): void {
+		$controller = $this->makeController(false, []);
+
+		$response = $controller->show(123);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['data']['elements']);
+	}
+
+	public static function boardsWithAStaleType(): array {
+		return [
+			'.whiteboard' => ['Board.whiteboard'],
+			'.excalidraw' => ['Drawing.Excalidraw'],
+		];
+	}
+
+	#[DataProvider('boardsWithAStaleType')]
+	public function testShowReturnsBoardWithAStaleType(string $name): void {
+		$controller = $this->makeController(false, [], mimetype: 'application/octet-stream', name: $name);
+
+		$response = $controller->show(123);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['data']['elements']);
+	}
+
+	#[DataProvider('boardsWithAStaleType')]
+	public function testUpdateSavesBoardWithAStaleType(string $name): void {
+		$controller = $this->makeController(false, ['schemaVersion' => 2], mimetype: 'application/octet-stream', name: $name);
+		$this->whiteboardFile->expects($this->once())->method('putContent');
+
+		$response = $controller->update(123, [
+			'data' => [
+				'elements' => [['id' => 'el', 'type' => 'rectangle']],
+			],
+		]);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public static function requestsForOtherFiles(): array {
+		return [
+			'JSON file that is not a whiteboard' => [[], 'config.json', 'application/json', Http::STATUS_NOT_FOUND],
+			'text file that is not a whiteboard' => [[], 'notes.md', 'text/markdown', Http::STATUS_NOT_FOUND],
+			'file of an unknown type' => [[], 'notes', 'application/octet-stream', Http::STATUS_NOT_FOUND],
+			'token issued for another file' => [['fileId' => 456], 'Board.whiteboard', 'application/vnd.excalidraw+json', Http::STATUS_UNAUTHORIZED],
+			'token issued for another file, as string' => [['fileId' => '456'], 'Board.whiteboard', 'application/vnd.excalidraw+json', Http::STATUS_UNAUTHORIZED],
+			'token without fileId' => [['fileId' => null], 'Board.whiteboard', 'application/vnd.excalidraw+json', Http::STATUS_UNAUTHORIZED],
+			'token issued for no board' => [['fileId' => 0], 'Board.whiteboard', 'application/vnd.excalidraw+json', Http::STATUS_UNAUTHORIZED],
+		];
+	}
+
+	#[DataProvider('requestsForOtherFiles')]
+	public function testShowRefusesOtherFiles(array $jwtClaims, string $name, string $mimetype, int $status): void {
+		$controller = $this->makeController(false, [], jwtClaims: $jwtClaims, mimetype: $mimetype, name: $name);
+		$this->whiteboardFile->expects($this->never())->method('getContent');
+
+		$response = $controller->show(123);
+
+		$this->assertSame($status, $response->getStatus());
+		$this->assertArrayNotHasKey('data', $response->getData());
+	}
+
+	#[DataProvider('requestsForOtherFiles')]
+	public function testUpdateRefusesOtherFiles(array $jwtClaims, string $name, string $mimetype, int $status): void {
+		$controller = $this->makeController(false, ['schemaVersion' => 2], jwtClaims: $jwtClaims, mimetype: $mimetype, name: $name);
+		$this->whiteboardFile->expects($this->never())->method('putContent');
+
+		$response = $controller->update(123, [
+			'data' => [
+				'elements' => [['id' => 'el', 'type' => 'rectangle']],
+			],
+		]);
+
+		$this->assertSame($status, $response->getStatus());
 	}
 
 	public function testUpdateRejectsReadOnlyFile(): void {

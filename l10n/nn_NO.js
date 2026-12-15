@@ -5,8 +5,10 @@ OC.L10N.register(
     "Delete" : "Slett",
     "Advanced settings" : "Avanserte innstillingar",
     "Close" : "Lat att",
+    "Generating…" : "Genererer…",
     "Cancel" : "Cancel",
     "Update" : "Oppdater",
+    "Question" : "Spørsmål",
     "Option" : "Alternativ",
     "Comments" : "Kommentarar",
     "Dismiss" : "Forkast",
@@ -18,6 +20,7 @@ OC.L10N.register(
     "Unknown" : "Ukjend",
     "Unknown user" : "Ukjend brukar",
     "File" : "Fil",
+    "Saving…" : "Lagrar…",
     "Reset" : "Tilbakestill",
     "Pause" : "Pause",
     "Status" : "Status"
