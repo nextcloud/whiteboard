@@ -67,7 +67,7 @@ The websocket server reads these environment variables at startup:
 | `MAX_UPLOAD_FILE_SIZE` | `2` | Largest file in megabytes that users can add to a board |
 | `METRICS_TOKEN` | none | Enables the Prometheus metrics at `/metrics`, with this token as a Bearer token or as the `?token=` parameter |
 | `NEXTCLOUD_ADDITIONAL_URLS` | none | Other URLs of the same Nextcloud, separated by commas, for example when users reach it under an internal and an external hostname. Browsers on these origins are allowed too, and users on them can start recordings; the recording bot still opens the board on `NEXTCLOUD_URL`. Entries that are not `http://` or `https://` URLs are ignored with a warning |
-| `NEXTCLOUD_URL` | `http://nextcloud.local` | URL of your Nextcloud. Recordings open and upload boards there, and HTTP requests from browsers, such as the status check of the admin settings, are allowed only from this origin |
+| `NEXTCLOUD_URL` | `http://nextcloud.local` | URL of your Nextcloud, including the subpath if it has one, for example `https://example.com/nextcloud`. Recordings open and upload boards there, and HTTP requests from browsers, such as the status check of the admin settings, are allowed only from this origin |
 | `PORT` | `3002` | Port the server listens on |
 | `RECORDINGS_DIR` | `/tmp/whiteboard-recordings` in the Docker image | Writable directory for temporary recording files; falls back to the OS temp directory if it is not writable |
 | `RECORDING_DISCONNECT_GRACE_MS` | `5000` | Time in milliseconds before a recording stops after the recorder disconnects |
