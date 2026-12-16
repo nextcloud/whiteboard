@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Whiteboard\Controller;
 
 use Exception;
+use OCA\Whiteboard\AuditLog\Operation;
 use OCA\Whiteboard\Service\CanvasTemplateService;
 use OCA\Whiteboard\Service\ConfigService;
 use OCA\Whiteboard\Service\ExceptionService;
@@ -20,6 +21,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -37,6 +39,7 @@ final class SettingsController extends Controller {
 		private IUserSession $userSession,
 		private WhiteboardLibraryService $libraryService,
 		private CanvasTemplateService $canvasTemplateService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct('whiteboard', $request);
 	}
@@ -61,6 +64,15 @@ final class SettingsController extends Controller {
 
 			$result = null;
 			if ($serverUrl !== null || $secret !== null || $maxFileSize !== null) {
+				$changedKeys = array_keys(array_filter([
+					'serverUrl' => $serverUrl,
+					'secret' => $secret,
+					'maxFileSize' => $maxFileSize,
+				], static fn (mixed $value): bool => $value !== null));
+				$this->eventDispatcher->dispatchTyped(Operation::AdminSettingsUpdated->event('Whiteboard admin settings %s were changed, the collaboration backend URL is %s', [
+					'changedKeys' => implode(', ', $changedKeys),
+					'serverUrl' => $this->configService->getCollabBackendUrl(),
+				]));
 				$result = $this->setupCheck->run();
 			}
 

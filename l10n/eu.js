@@ -40,6 +40,7 @@ OC.L10N.register(
     "Stop" : "Gelditu",
     "Following" : "Jarraitzen",
     "Follow" : "Jarraitu",
+    "Could not load this version" : "Ezin izan da bertsio hau kargatu",
     "Duration" : "Iraupena",
     "Stop recording" : "Utzi grabaketa",
     "Unknown user" : "Erabiltzaile ezezaguna",

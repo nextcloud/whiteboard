@@ -14,6 +14,7 @@ import { loadState } from '@nextcloud/initial-state'
 import type { CollaborationSocket, RecordingAvailabilityPayload } from '../types/collaboration'
 import type { RecordingHookState, RecordingState, RecordingUser } from '../types/recording'
 import { getLanguage, t } from '@nextcloud/l10n'
+import { userDisplayName } from '../utils/guestName.ts'
 
 interface UseRecordingProps {
 	fileId: number
@@ -344,7 +345,7 @@ export function useRecording({ fileId }: UseRecordingProps): RecordingHookState 
 				if (currentUserId && user.userId === currentUserId) {
 					return
 				}
-				const username = user.username?.trim() || 'Unknown user'
+				const username = userDisplayName(user.userId, user.username?.trim() ?? '') || 'Unknown user'
 				const sanitizedUser: RecordingUser = { ...user, username }
 				const alreadyTracked = stateRef.current.otherUsers.some(u => u.userId === user.userId)
 				if (alreadyTracked) {
