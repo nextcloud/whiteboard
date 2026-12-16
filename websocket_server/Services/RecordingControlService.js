@@ -92,15 +92,10 @@ export default class RecordingControlService {
 				throw new Error('Invalid recording URL: does not match NEXTCLOUD_URL or NEXTCLOUD_ADDITIONAL_URLS')
 			}
 
-			// The user may use any hostname of Nextcloud, but the bot always opens the board on NEXTCLOUD_URL,
-			// so the container needs to reach only one hostname
 			const recordingPath = recordingUrlParsed.pathname.match(/\/(?:index\.php\/)?apps\/whiteboard\/recording\/([^/]+)\/[^/]+$/)
 			if (!recordingPath || recordingPath[1] !== roomID) {
 				throw new Error('Invalid recording URL: unexpected path')
 			}
-			const nextcloudUrl = new URL(Config.NEXTCLOUD_URL)
-			const botPageUrl = new URL(`${nextcloudUrl.origin}${nextcloudUrl.pathname.replace(/\/$/, '')}${recordingPath[0]}`)
-			botPageUrl.search = recordingUrlParsed.search
 
 			if (recordingUrlParsed.searchParams.get('token') !== uploadToken) {
 				throw new Error('Invalid recording URL: token mismatch')
@@ -132,8 +127,16 @@ export default class RecordingControlService {
 			if (!isSameRecordingUser(claims.userid, socketData.user.id) || String(claims.fileId) !== roomID) {
 				throw new Error('Unauthorized')
 			}
+			// The user may use any hostname of Nextcloud, but the bot always opens the board on NEXTCLOUD_URL, so the
+			// container needs to reach only one hostname. Only the language is taken from the URL the browser sent.
+			const nextcloudUrl = new URL(Config.NEXTCLOUD_URL)
+			const basePath = nextcloudUrl.pathname.replace(/\/$/, '')
+			const botRecordingUrl = new URL(`${nextcloudUrl.origin}${basePath}/index.php/apps/whiteboard/recording/${roomID}/${encodeURIComponent(claims.userid)}`)
+			const lang = recordingUrlParsed.searchParams.get('lang')
+			if (lang) {
+				botRecordingUrl.searchParams.set('lang', lang)
+			}
 			// The bot only watches the board, with a token the backend keeps renewing
-			const botRecordingUrl = botPageUrl
 			botRecordingUrl.searchParams.set('token', signRecordingToken(claims, { readOnly: true }))
 
 			const ownRecorder = new RecordingService()

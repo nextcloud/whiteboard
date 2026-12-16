@@ -166,6 +166,18 @@ describe('RecordingControlService', () => {
 		expect(events('recording-started')).toHaveLength(1)
 	})
 
+	it('builds the bot URL from the verified user and keeps only lang and the token', async () => {
+		const { service, socket } = setup()
+		const token = userToken()
+		const data = startData(token, 'https://cloud.example', '/apps/whiteboard/recording/42/..%2f..%2fapps%2ffiles')
+		data.recordingUrl = `${data.recordingUrl}&redirect_url=https://evil.example`
+
+		await service.startRecording(socket('tab-1'), data)
+		const botUrl = new URL(recorders[0].url)
+		expect(botUrl.pathname).toBe('/index.php/apps/whiteboard/recording/42/teacher')
+		expect([...botUrl.searchParams.keys()].sort()).toEqual(['lang', 'token'])
+	})
+
 	it('refuses a recording URL of an unknown hostname or another page', async () => {
 		const { service, socket, events } = setup()
 

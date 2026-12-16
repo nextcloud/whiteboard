@@ -49,6 +49,28 @@ function readJwtSecretFile() {
 	return jwtSecretFromFile
 }
 
+/**
+ * Parse the comma separated NEXTCLOUD_ADDITIONAL_URLS. An invalid entry is reported and left out,
+ * so a typo does not break every request.
+ *
+ * @param {string} value Value of the environment variable
+ * @return {string[]} Normalized http(s) URLs
+ */
+function parseAdditionalUrls(value) {
+	return value
+		.split(',')
+		.map((url) => url.trim())
+		.filter((url) => url !== '')
+		.filter((url) => {
+			const valid = URL.canParse(url) && ['http:', 'https:'].includes(new URL(url).protocol)
+			if (!valid) {
+				console.warn(`[Config] Ignoring invalid entry in NEXTCLOUD_ADDITIONAL_URLS, expected an http:// or https:// URL: ${url}`)
+			}
+			return valid
+		})
+		.map((url) => GeneralUtility.normalizeUrlPath(url))
+}
+
 const Config = {
 	IS_TEST_ENV: process.env.NODE_ENV === 'test',
 
@@ -102,13 +124,7 @@ const Config = {
 	},
 
 	// Other hostnames of the same Nextcloud, comma separated (e.g. an internal and an external name)
-	get NEXTCLOUD_ADDITIONAL_URLS() {
-		return (process.env.NEXTCLOUD_ADDITIONAL_URLS || '')
-			.split(',')
-			.map((url) => url.trim())
-			.filter((url) => url !== '')
-			.map((url) => GeneralUtility.normalizeUrlPath(url))
-	},
+	NEXTCLOUD_ADDITIONAL_URLS: parseAdditionalUrls(process.env.NEXTCLOUD_ADDITIONAL_URLS || ''),
 
 	get CORS_ORIGINS() {
 		const origins = []
