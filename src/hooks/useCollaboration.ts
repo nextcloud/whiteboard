@@ -16,6 +16,8 @@ import type {
 	NormalizedZoomValue,
 	SocketId,
 } from '@nextcloud/excalidraw/types'
+import { getGuestNickname } from '@nextcloud/auth'
+import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { restoreElements } from '@nextcloud/excalidraw'
 import { loadState } from '@nextcloud/initial-state'
 import { broadcastImage, handshakeMaxMessageBytes } from '../utils/collabServerLimits.ts'
@@ -31,6 +33,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { throttle, debounce } from 'lodash'
 import { db } from '../database/db'
 import { fetchWhiteboardSnapshot } from '../utils/fetchWhiteboardSnapshot.ts'
+import { takeGuestNicknameFromOtherTab, userDisplayName } from '../utils/guestName.ts'
 import { computeElementVersionHash } from '../utils/syncSceneData'
 import type { ClientToServerEvents, CollaborationSocket, ServerToClientEvents } from '../types/collaboration'
 
@@ -342,7 +345,7 @@ export function useCollaboration() {
 					// Use persistent user ID as the key for the map
 					newCollaborators.set(payload.user.id as SocketId, {
 						id: payload.user.id,
-						username: payload.user.name,
+						username: userDisplayName(payload.user.id, payload.user.name),
 						pointer: payload.pointer,
 						button: payload.button,
 						selectedElementIds: payload.selectedElementIds,
@@ -402,7 +405,7 @@ export function useCollaboration() {
 				// Update or add the collaborator
 				updatedCollaborators.set(payload.user.id as SocketId, {
 					id: payload.user.id,
-					username: payload.user.name,
+					username: userDisplayName(payload.user.id, payload.user.name),
 					pointer: payload.pointer,
 					button: payload.button,
 					// We don't need selectedElementIds for cursor updates
@@ -522,6 +525,17 @@ export function useCollaboration() {
 	}, [excalidrawAPI])
 
 	// --- Connection Management ---
+	// socket.io asks for the auth data at every connection, its own reconnections included,
+	// so a guest who changed the nickname meanwhile connects with a token for the new one
+	const socketAuth = useCallback((cb: (data: object) => void) => {
+		getJWT()
+			.catch((error) => {
+				console.error('[Collaboration] Failed to get a token for the connection:', error)
+				return null
+			})
+			.then((token) => cb({ token: token ?? useJWTStore.getState().tokens[fileId] ?? null, clientType }))
+	}, [getJWT, fileId, clientType])
+
 	const handleTokenRefresh = useCallback(async () => {
 		console.log('[Collaboration] Refreshing authentication token...')
 		setStatus('connecting') // Indicate attempting to connect/refresh
@@ -537,7 +551,7 @@ export function useCollaboration() {
 			}
 
 			if (currentSocket) {
-				currentSocket.auth = { token: newToken }
+				currentSocket.auth = socketAuth
 				if (!currentSocket.connected) {
 					currentSocket.connect()
 				}
@@ -549,7 +563,37 @@ export function useCollaboration() {
 			console.error('[Collaboration] Failed to refresh token or connect:', error)
 			setStatus('offline')
 		}
-	}, [getJWT, clearTokens, setStatus])
+	}, [getJWT, clearTokens, setStatus, socketAuth])
+
+	// A guest who changes their nickname, for example in Talk next to the board, shows up with it
+	// at once: the collaboration server takes the name from the token the socket connected with
+	useEffect(() => {
+		const onUserInfoChanged = (user: unknown) => {
+			// The event carries the new nickname. The guest of @nextcloud/auth in this app takes it from
+			// the same event, maybe after this listener, so getGuestNickname() can still give the old one
+			const nickname = (typeof user === 'object' && user !== null && 'displayName' in user && typeof user.displayName === 'string')
+				? user.displayName
+				: (getGuestNickname() ?? '')
+			const socket = useCollaborationStore.getState().socket
+			if (!socket?.connected || !useJWTStore.getState().isTokenForOtherGuestNickname(nickname)) {
+				// A socket that is not connected gets a token with the new nickname when it connects
+				return
+			}
+			// Connect again once every listener has taken the new nickname
+			setTimeout(() => {
+				console.log('[Collaboration] Guest nickname changed, connecting again with a new token')
+				socket.disconnect()
+				handleTokenRefresh()
+			}, 0)
+		}
+		subscribe('user:info:changed', onUserInfoChanged)
+		// Talk and the share page often run in another tab, which only shares the browser storage
+		window.addEventListener('storage', takeGuestNicknameFromOtherTab)
+		return () => {
+			unsubscribe('user:info:changed', onUserInfoChanged)
+			window.removeEventListener('storage', takeGuestNicknameFromOtherTab)
+		}
+	}, [handleTokenRefresh])
 
 	// Create a debounced version of the room join function to prevent multiple rapid joins
 	const debouncedJoinRoom = useMemo(() =>
@@ -1094,7 +1138,7 @@ export function useCollaboration() {
 			// Check if we already have a socket instance in our ref
 			if (socketInstanceRef.current) {
 				console.log('[Collaboration] Reusing existing socket instance')
-				socketInstanceRef.current.auth = { token, clientType }
+				socketInstanceRef.current.auth = socketAuth
 				setupSocketEventHandlers(socketInstanceRef.current)
 				setSocket(socketInstanceRef.current)
 
@@ -1107,7 +1151,7 @@ export function useCollaboration() {
 			console.log('[Collaboration] Creating new socket instance')
 			const newSocket: CollaborationSocket = io<ServerToClientEvents, ClientToServerEvents>(url.origin, {
 				path,
-				auth: { token, clientType },
+				auth: socketAuth,
 				transports: ['websocket'],
 				reconnection: true, // Enable auto reconnect
 				reconnectionDelay: 1000, // Start with 1s delay
@@ -1144,6 +1188,7 @@ export function useCollaboration() {
 		getJWT, setStatus, setSocket, setupSocketEventHandlers,
 		fileId,
 		clientType,
+		socketAuth,
 	])
 
 	useEffect(() => {
