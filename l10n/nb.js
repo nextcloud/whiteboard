@@ -14,6 +14,7 @@ OC.L10N.register(
     "Delete" : "Slett",
     "Advanced settings" : "Avanserte innstillinger",
     "Close" : "Lukk",
+    "Generating…" : "Genererer…",
     "Generate" : "Generer",
     "Recording" : "Innspilling",
     "Insert Table" : "Sett inn tabell",

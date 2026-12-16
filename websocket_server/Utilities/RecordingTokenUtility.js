@@ -6,8 +6,11 @@
 import jwt from 'jsonwebtoken'
 import Config from './ConfigUtility.js'
 
-// Same lifetime as the tokens Nextcloud issues (JWTConsts::EXPIRATION_TIME)
+// A token expires this long after it was signed, like the tokens Nextcloud issues (JWTConsts::EXPIRATION_TIME)
 export const RECORDING_TOKEN_LIFETIME_SECONDS = 15 * 60
+
+// Nextcloud refuses a token issued after its own time, and its clock may run behind this server's
+const RECORDING_TOKEN_CLOCK_TOLERANCE_SECONDS = 60
 
 /**
  * Verifies the recording user's token and returns the claims a recording reuses.
@@ -30,10 +33,16 @@ export function getRecordingClaims(token) {
  * @return {string}
  */
 export function signRecordingToken(claims, { readOnly }) {
+	const now = Math.floor(Date.now() / 1000)
 	return jwt.sign(
-		{ ...claims, isFileReadOnly: readOnly || claims.isFileReadOnly },
+		{
+			...claims,
+			isFileReadOnly: readOnly || claims.isFileReadOnly,
+			iat: now - RECORDING_TOKEN_CLOCK_TOLERANCE_SECONDS,
+			exp: now + RECORDING_TOKEN_LIFETIME_SECONDS,
+		},
 		Config.JWT_SECRET_KEY,
-		{ algorithm: 'HS256', expiresIn: RECORDING_TOKEN_LIFETIME_SECONDS },
+		{ algorithm: 'HS256' },
 	)
 }
 

@@ -11,7 +11,7 @@ const axiosGet = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/axios', () => ({ default: { get: axiosGet } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const { useJWTStore } = await import('../../src/stores/useJwtStore.ts')
+const { localTokenExpiry, useJWTStore } = await import('../../src/stores/useJwtStore.ts')
 const { useCollaborationStore } = await import('../../src/stores/useCollaborationStore.ts')
 const { useWhiteboardConfigStore } = await import('../../src/stores/useWhiteboardConfigStore.ts')
 
@@ -61,6 +61,10 @@ describe.each([
 		await vi.advanceTimersByTimeAsync((LIFETIME - 90) * 1000)
 
 		expect(axiosGet).toHaveBeenCalledTimes(1)
+	})
+
+	it('gives a recording token, which is issued a minute in the past, no longer than its lifetime', () => {
+		expect(localTokenExpiry({ iat: SERVER_NOW - 60, exp: SERVER_NOW + LIFETIME })).toBe(deviceNow + LIFETIME)
 	})
 })
 

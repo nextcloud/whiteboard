@@ -24,13 +24,20 @@ updates:
   - grnd-alt
 
 - package-ecosystem: composer
-  directory: "/"
+  directories:
+  - "/"
+  - "/vendor-bin/psalm"
   schedule:
     interval: weekly
     day: saturday
     time: "03:00"
     timezone: Europe/Paris
   open-pull-requests-limit: 10
+  ignore:
+  # Psalm 7 reports 97 unused code errors in lib/, see #1507; a version range also holds back security updates
+  - dependency-name: "vimeo/psalm"
+    versions:
+    - ">=7.0.0"
   labels:
   - 3. to review
   - dependencies

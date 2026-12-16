@@ -53,6 +53,7 @@ OC.L10N.register(
     "Running" : "运行中",
     "Paused" : "已暂停",
     "Finished" : "已完成",
+    "Ready" : "就绪",
     "Hours" : "小时",
     "Minutes" : "分钟",
     "min" : "分钟",

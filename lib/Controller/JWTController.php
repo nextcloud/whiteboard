@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Whiteboard\Controller;
 
 use Exception;
+use OCA\Whiteboard\Model\PublicSharingUser;
 use OCA\Whiteboard\Service\Authentication\AuthenticateUserServiceFactory;
 use OCA\Whiteboard\Service\ExceptionService;
 use OCA\Whiteboard\Service\File\GetFileServiceFactory;
@@ -17,6 +18,7 @@ use OCA\Whiteboard\Service\JWTService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * @psalm-suppress UndefinedClass
@@ -29,6 +31,7 @@ final class JWTController extends Controller {
 		private JWTService $jwtService,
 		private ExceptionService $exceptionService,
 		private AuthenticateUserServiceFactory $authenticateUserServiceFactory,
+		private IUserSession $userSession,
 	) {
 		parent::__construct('whiteboard', $request);
 	}
@@ -43,6 +46,13 @@ final class JWTController extends Controller {
 			$publicSharingToken = $this->request->getParam('publicSharingToken');
 
 			$user = $this->authenticateUserServiceFactory->create($publicSharingToken)->authenticate();
+
+			// The nickname of a guest, URL encoded like X-NC-Nickname of files_sharing.
+			// Logged-in users keep the generated name, also when they open a public link.
+			$guestNickname = $this->request->getHeader('X-NC-Nickname');
+			if ($user instanceof PublicSharingUser && $guestNickname !== '' && $this->userSession->getUser() === null) {
+				$user = $user->withGuestNickname(rawurldecode($guestNickname));
+			}
 
 			$fileService = $this->getFileServiceFactory->create($user, $fileId);
 

@@ -341,6 +341,14 @@ occ maintenance:mimetype:update-js
 **Misleading Admin Errors**
 The admin connectivity check connects from your browser in the same way the editor does. If it fails, check the websocket server URL, the reverse proxy and the browser console. Boards are saved to Nextcloud only while the editor is connected to the websocket server.
 
+## Audit log
+
+When the `admin_audit` app is enabled, these actions are written to the audit log. On Nextcloud 36 and later each entry carries the operation id.
+
+| Operation | Logged when |
+| --- | --- |
+| `whiteboard.admin_settings.updated` | An admin changes the WebSocket server URL, the shared JWT secret or the maximum file size (names of the changed settings and the resulting server URL; the secret value is never logged) |
+
 ## Development
 
 To build the project locally:
