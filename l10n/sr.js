@@ -20,6 +20,7 @@ OC.L10N.register(
     "Close" : "Затвори",
     "Generating…" : "Генерише се…",
     "Generate" : "Генериши",
+    "_%n item_::_%n items_" : ["%n ставка","%n ставке","%n ставки"],
     "Recording" : "Снимање",
     "Insert Table" : "Уметни табелу",
     "Cancel" : "Откажи",

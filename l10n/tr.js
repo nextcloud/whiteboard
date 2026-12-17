@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Oluşturuluyor…",
     "Generate" : "Oluştur",
     "Add reaction" : "Tepki ekle",
+    "_%n item_::_%n items_" : ["%n öge","%n öge"],
     "Recording preference saved." : "Kayıt ayarı kaydedildi.",
     "Failed to save recording preference." : "Kayıt ayarı kaydedilemedi.",
     "Recording" : "Kaydediliyor",

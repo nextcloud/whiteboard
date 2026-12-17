@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Создание…",
     "Generate" : "Создать",
     "Add reaction" : "Добавить реакцию",
+    "_%n item_::_%n items_" : ["%n элемент","%n элемента","%n элементов","%n элемента"],
     "Recording preference saved." : "Параметр записи сохранён.",
     "Failed to save recording preference." : "Не удалось сохранить параметр записи.",
     "Recording" : "Запись",

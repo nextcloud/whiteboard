@@ -21,6 +21,7 @@ OC.L10N.register(
     "Generating…" : "Luodaan…",
     "Generate" : "Luo",
     "Add reaction" : "Lisää reaktio",
+    "_%n item_::_%n items_" : ["%n kohde","%n kohdetta"],
     "Failed to load the editor: {error}" : "Muokkaimen lataaminen epäonnistui: {error}",
     "Failed to get editor content" : "Muokkaimen sisällön saaminen epäonnistui",
     "No table found in editor content" : "Muokkaimen sisällöstä ei löytynyt taulukkoa",

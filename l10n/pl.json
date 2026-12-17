@@ -31,6 +31,7 @@
     "Generating…" : "Generowanie…",
     "Generate" : "Wygeneruj",
     "Add reaction" : "Dodaj reakcję",
+    "_%n item_::_%n items_" : ["%n element","%n elementów","%n elementów","%n elementów"],
     "Recording" : "Nagranie",
     "Nextcloud Text app is not available. Please install and enable it." : "Aplikacja Nextcloud Text jest niedostępna. Zainstaluj ją i włącz.",
     "Editor container not found" : "Nie znaleziono kontenera edytora",

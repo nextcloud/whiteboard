@@ -10,6 +10,7 @@ OC.L10N.register(
     "Advanced settings" : "Napredne nastavitve",
     "Close" : "Zapri",
     "Generating…" : "Poteka ustvarjanje…",
+    "_%n item_::_%n items_" : ["%n predmet","%n predmeta","%n predmeti","%n predmetov"],
     "Recording" : "Snemanje",
     "Cancel" : "Prekliči",
     "Update" : "Posodobi",

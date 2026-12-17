@@ -71,6 +71,7 @@
     "Generating…" : "Genereren…",
     "Generate" : "Genereren",
     "Add reaction" : "Reactie toevoegen",
+    "_%n item_::_%n items_" : ["%n item","%n items"],
     "Recording preference saved." : "Voorkeur voor opnamen opgeslagen.",
     "Failed to save recording preference." : "Kan voorkeur voor opnamen niet opslaan.",
     "Recording" : "Opnemen",

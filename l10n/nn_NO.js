@@ -6,6 +6,7 @@ OC.L10N.register(
     "Advanced settings" : "Avanserte innstillingar",
     "Close" : "Lat att",
     "Generating…" : "Genererer…",
+    "_%n item_::_%n items_" : ["%n oppføring","%n oppføringar"],
     "Cancel" : "Cancel",
     "Update" : "Oppdater",
     "Question" : "Spørsmål",

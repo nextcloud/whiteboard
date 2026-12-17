@@ -17,6 +17,7 @@ OC.L10N.register(
     "Close" : "关闭",
     "Generating…" : "正在生成…",
     "Generate" : "生成",
+    "_%n item_::_%n items_" : ["%n 个项目"],
     "Recording" : "录音",
     "Insert Table" : "插入表格",
     "Cancel" : "取消",

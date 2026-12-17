@@ -33,6 +33,7 @@ OC.L10N.register(
     "Generating…" : "Generiranje…",
     "Generate" : "Generiraj",
     "Add reaction" : "Dodaj reakciju",
+    "_%n item_::_%n items_" : ["%d datoteka","%d datoteke","%d datoteka"],
     "Recording preference saved." : "Postavke snimanja su spremljene.",
     "Failed to save recording preference." : "Spremanje postavki snimanja nije uspjelo.",
     "Recording" : "Snimanje",

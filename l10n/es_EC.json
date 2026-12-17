@@ -8,6 +8,7 @@
     "Advanced settings" : "Configuraciones avanzados",
     "Close" : "Cerrar",
     "Add reaction" : "Agregar reacción",
+    "_%n item_::_%n items_" : ["%n elemento","%n elementos","%n elementos"],
     "Recording" : "Grabación",
     "Cancel" : "Cancelar",
     "Update" : "Actualizar",

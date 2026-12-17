@@ -11,6 +11,7 @@ OC.L10N.register(
     "Close" : "Bezárás",
     "Generating…" : "Előállítás…",
     "Generate" : "Generálás",
+    "_%n item_::_%n items_" : ["%n elem","%n elem"],
     "Recording" : "Felvétel",
     "Choose what happens to your recording if you leave a board." : "Válaszd ki, mi történjen a felvételével, ha kilép a tábláról.",
     "Save recordings automatically when I leave a board" : "Felvételek automatikus mentése a tábláról való kilépéskor",

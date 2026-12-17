@@ -31,6 +31,7 @@
     "Generating…" : "ກຳລັງສ້າງ...",
     "Generate" : "ສ້າງ",
     "Add reaction" : "ເພີ່ມການຕອບສະໜອງ",
+    "_%n item_::_%n items_" : ["%n ລາຍການ"],
     "Recording preference saved." : "ບັນທຶກການຕັ້ງຄ່າການບັນທຶກແລ້ວ.",
     "Failed to save recording preference." : "ບັນທຶກການຕັ້ງຄ່າການບັນທຶກຫຼົ້ມເຫຼວ.",
     "Recording" : "ການບັນທຶກ",

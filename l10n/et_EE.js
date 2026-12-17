@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Loomisel…",
     "Generate" : "Loo",
     "Add reaction" : "Lisa reaktsioon",
+    "_%n item_::_%n items_" : ["%n kirje","%n kirjet"],
     "Recording preference saved." : "Salvestise eelistused on salvestatud.",
     "Failed to save recording preference." : "Salvestise eelistuste salvestamine ei õnnestunud.",
     "Recording" : "Salvestan",

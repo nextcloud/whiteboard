@@ -20,6 +20,7 @@ OC.L10N.register(
     "Close" : "Chiudi",
     "Generating…" : "Generazione in corso…",
     "Generate" : "Genera",
+    "_%n item_::_%n items_" : ["%n elemento ","%n file","%n file"],
     "Recording" : "Registrazione",
     "Insert Table" : "Inserisci tabella",
     "Cancel" : "Cancel",

@@ -21,6 +21,7 @@ OC.L10N.register(
     "Generating…" : "ياساۋاتىدۇ...",
     "Generate" : "Generate",
     "Add reaction" : "رېئاكسىيە قوشۇش",
+    "_%n item_::_%n items_" : ["%n تۈر","%n تۈرلەر"],
     "Recording" : "خاتىرىلەش",
     "Nextcloud Text app is not available. Please install and enable it." : "Nextcloud تېكىست ئەپ دېتالى يوق. ئۇنى ئورنىتىپ قوزغىتىڭ.",
     "Editor container not found" : "تەھرىرلىگۈچى قاچىسى تېپىلمىدى",

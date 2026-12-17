@@ -19,6 +19,7 @@
     "Generating…" : "Створення...",
     "Generate" : "Зґенерувати",
     "Add reaction" : "Додати реакцію",
+    "_%n item_::_%n items_" : ["%n об\\'єкт","%n об\\'єкти","%n об\\'єктів","%n об\\'єктів"],
     "Recording" : "Запис",
     "Editor container not found" : "Контейнер редактору не знайдено",
     "Failed to load the editor: {error}" : "Не вдалося завантажити редактор: {error}",

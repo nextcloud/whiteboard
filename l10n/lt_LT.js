@@ -66,6 +66,7 @@ OC.L10N.register(
     "Generating…" : "Generuojama…",
     "Generate" : "Generuoti",
     "Add reaction" : "Pridėti reakciją",
+    "_%n item_::_%n items_" : ["%n elementas","%n elementai","%n elementų","%n elementų"],
     "Recording preference saved." : "Įrašymo nustatymai išsaugoti.",
     "Failed to save recording preference." : "Nepavyko išsaugoti įrašymo nustatymų.",
     "Recording" : "Įrašymas",

@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Génération en cours...",
     "Generate" : "Générer",
     "Add reaction" : "Ajouter une réaction",
+    "_%n item_::_%n items_" : ["%n élément","%n éléments","%n éléments"],
     "Recording preference saved." : "Préférence d’enregistrement sauvegardée.",
     "Failed to save recording preference." : "Impossible de sauvegarder la préférence d’enregistrement.",
     "Recording" : "Enregistrement",

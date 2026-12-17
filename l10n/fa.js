@@ -66,6 +66,7 @@ OC.L10N.register(
     "Generating…" : "در حال ساخت",
     "Generate" : "تولید",
     "Add reaction" : "افزودن واکنش",
+    "_%n item_::_%n items_" : ["%n مورد","%n مورد"],
     "Recording preference saved." : "تنظیمات ضبط ذخیره شد.",
     "Failed to save recording preference." : "ذخیره تنظیمات ضبط ناموفق بود.",
     "Recording" : "ضبط",

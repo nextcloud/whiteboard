@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "正在產生 …",
     "Generate" : "產生",
     "Add reaction" : "加入表情反應",
+    "_%n item_::_%n items_" : ["%n 個項目"],
     "Recording preference saved." : "已保存錄音偏愛。",
     "Failed to save recording preference." : "無法保存錄音偏愛。",
     "Recording" : "錄製",

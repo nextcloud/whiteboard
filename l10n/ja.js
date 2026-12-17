@@ -20,6 +20,7 @@ OC.L10N.register(
     "Close" : "閉じる",
     "Generating…" : "生成中…",
     "Generate" : "生成",
+    "_%n item_::_%n items_" : ["%nアイテム"],
     "Recording" : "記録中",
     "Insert Table" : "テーブルの挿入",
     "Cancel" : "キャンセル",

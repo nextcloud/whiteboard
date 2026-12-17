@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Ag giniúint…",
     "Generate" : "Gin",
     "Add reaction" : "Cuir imoibriú leis",
+    "_%n item_::_%n items_" : ["%n mír","%n mhír","%n mhír","%n mhír","%n mhír"],
     "Recording preference saved." : "Rogha taifeadta sábháilte.",
     "Failed to save recording preference." : "Theip ar an rogha taifeadta a shábháil.",
     "Recording" : "Taifeadadh",

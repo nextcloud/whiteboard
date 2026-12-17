@@ -9,6 +9,7 @@ OC.L10N.register(
     "Advanced settings" : "Напредни параметри",
     "Close" : "Затвори",
     "Generating…" : "Се генерира…",
+    "_%n item_::_%n items_" : ["%n ставка","%n ставки"],
     "Recording" : "Снимање",
     "Cancel" : "Откажи",
     "Update" : "Ажурирај",

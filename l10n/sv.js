@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Genererar …",
     "Generate" : "Generera",
     "Add reaction" : "Lägg till reaktion",
+    "_%n item_::_%n items_" : ["%n vara","%n varor"],
     "Recording preference saved." : "Inspelningsinställningen har sparats.",
     "Failed to save recording preference." : "Det gick inte att spara inspelningsinställningen.",
     "Recording" : "Inspelning",

@@ -21,6 +21,7 @@ OC.L10N.register(
     "Generating…" : "Inazalisha...",
     "Generate" : "Tengeneza/zalisha",
     "Add reaction" : "Add reaction",
+    "_%n item_::_%n items_" : ["%n item","%n vipengele"],
     "Recording" : "Inarekodi",
     "Cancel" : "Ghairi",
     "Update" : "Sasisha",

@@ -66,6 +66,7 @@ OC.L10N.register(
     "Generating…" : "Se generează…",
     "Generate" : "Generează",
     "Add reaction" : "Adaugă o reacție",
+    "_%n item_::_%n items_" : ["%n articol","%n articole","%n de articole"],
     "Recording preference saved." : "Preferința de înregistrare a fost salvată.",
     "Failed to save recording preference." : "Preferința de înregistrare nu a putut fi salvată.",
     "Recording" : "Înregistrare",

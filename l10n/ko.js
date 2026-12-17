@@ -15,6 +15,7 @@ OC.L10N.register(
     "Advanced settings" : "고급 설정",
     "Close" : "닫기",
     "Generating…" : "생성 중…",
+    "_%n item_::_%n items_" : ["%n개 항목"],
     "Recording" : "녹음/녹화 중",
     "Cancel" : "취소",
     "Update" : "업데이트",

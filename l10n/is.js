@@ -10,6 +10,7 @@ OC.L10N.register(
     "Advanced settings" : "Ítarlegri valkostir",
     "Close" : "Loka",
     "Generating…" : "Útbý…",
+    "_%n item_::_%n items_" : ["%n atriði","%n atriði"],
     "Cancel" : "Cancel",
     "Update" : "Uppfæra",
     "Insert" : "Setja inn",

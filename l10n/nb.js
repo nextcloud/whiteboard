@@ -16,6 +16,7 @@ OC.L10N.register(
     "Close" : "Lukk",
     "Generating…" : "Genererer…",
     "Generate" : "Generer",
+    "_%n item_::_%n items_" : ["%n element","%nelementer"],
     "Recording" : "Innspilling",
     "Insert Table" : "Sett inn tabell",
     "Cancel" : "Cancel",
