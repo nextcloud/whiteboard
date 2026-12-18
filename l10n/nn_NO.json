@@ -22,6 +22,8 @@
     "Saving…" : "Lagrar…",
     "Reset" : "Tilbakestill",
     "Pause" : "Pause",
-    "Status" : "Status"
+    "Status" : "Status",
+    "Open" : "Ope",
+    "Closed" : "Stengt"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

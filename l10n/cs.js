@@ -38,6 +38,7 @@ OC.L10N.register(
     "Generating…" : "Vytváření …",
     "Generate" : "Vytvořit",
     "Add reaction" : "Přidat reakci",
+    "_%n item_::_%n items_" : ["%n položka","%n položky","%n položek","%n položky"],
     "Recording preference saved." : "Předvolby pořizování záznamu uloženy.",
     "Failed to save recording preference." : "Nepodařilo se uložit předvolby pořizování záznamu.",
     "Recording" : "Zaznamenávání",

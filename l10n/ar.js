@@ -45,6 +45,7 @@ OC.L10N.register(
     "Generating…" : "توليد ...",
     "Generate" : "توليد",
     "Add reaction" : "إضافة تفاعل",
+    "_%n item_::_%n items_" : ["%n عناصر","%n عنصر","%n عناصر","%n عناصر","%n عناصر","%n عناصر"],
     "Recording preference saved." : "تم حفظ تفضيل التسجيل.",
     "Failed to save recording preference." : "تعذّر حفظ تفضيل التسجيل.",
     "Recording" : "تسجيل",

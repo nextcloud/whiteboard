@@ -66,6 +66,7 @@ OC.L10N.register(
     "Generating…" : "Δημιουργείται…",
     "Generate" : "Δημιουργία",
     "Add reaction" : "Προσθήκη αντίδρασης",
+    "_%n item_::_%n items_" : ["%n στοιχείο","%n στοιχεία"],
     "Recording preference saved." : "Η προτίμηση καταγραφής αποθηκεύτηκε.",
     "Failed to save recording preference." : "Αποτυχία αποθήκευσης της προτίμησης καταγραφής.",
     "Recording" : "Καταγραφή",

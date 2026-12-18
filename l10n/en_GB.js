@@ -73,6 +73,7 @@ OC.L10N.register(
     "Generating…" : "Generating…",
     "Generate" : "Generate",
     "Add reaction" : "Add reaction",
+    "_%n item_::_%n items_" : ["%n item","%n items"],
     "Recording preference saved." : "Recording preference saved.",
     "Failed to save recording preference." : "Failed to save recording preference.",
     "Recording" : "Recording",

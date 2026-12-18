@@ -58,6 +58,7 @@ OC.L10N.register(
     "Restore this version" : "Rejesha toleo hili",
     "Status" : "Wadhifa/hadhi/hali",
     "Open" : "Fungua",
+    "Closed" : "Imefungwa",
     "Vote" : "Kura",
     "Assistant" : "Msaidizi",
     "Add comment" : "Ongeza maoni",

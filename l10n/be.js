@@ -7,6 +7,7 @@ OC.L10N.register(
     "Advanced settings" : "Пашыраныя налады",
     "Close" : "Закрыць",
     "Add reaction" : "Дадаць рэакцыю",
+    "_%n item_::_%n items_" : ["%n элемент","%n элементы","%n элементаў","%n элементаў"],
     "Recording" : "Запіс",
     "Edit Table" : "Рэдагаваць табліцу",
     "Insert Table" : "Уставіць табліцу",

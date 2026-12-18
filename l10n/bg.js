@@ -10,6 +10,7 @@ OC.L10N.register(
     "Advanced settings" : "Допълнителни настройки",
     "Close" : "Затваряне",
     "Generating…" : "Генериране…",
+    "_%n item_::_%n items_" : ["%nелементи ","%n елементи"],
     "Recording" : "Записване",
     "Insert Table" : "Вмъкване на таблица",
     "Cancel" : "Cancel",

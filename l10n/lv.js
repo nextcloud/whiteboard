@@ -42,6 +42,7 @@ OC.L10N.register(
     "Reset" : "Atiestatīt",
     "Pause" : "Pauzēt",
     "Open" : "Atvērt",
+    "Closed" : "Aizvērta",
     "Vote" : "Balss",
     "Just now" : "Tagad"
 },

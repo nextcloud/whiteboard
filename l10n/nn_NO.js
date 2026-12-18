@@ -24,6 +24,8 @@ OC.L10N.register(
     "Saving…" : "Lagrar…",
     "Reset" : "Tilbakestill",
     "Pause" : "Pause",
-    "Status" : "Status"
+    "Status" : "Status",
+    "Open" : "Ope",
+    "Closed" : "Stengt"
 },
 "nplurals=2; plural=(n != 1);");
