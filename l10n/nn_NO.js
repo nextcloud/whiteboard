@@ -22,6 +22,7 @@ OC.L10N.register(
     "Unknown user" : "Ukjend brukar",
     "File" : "Fil",
     "Saving…" : "Lagrar…",
+    "Saved" : "Lagra",
     "Reset" : "Tilbakestill",
     "Pause" : "Pause",
     "Status" : "Status",

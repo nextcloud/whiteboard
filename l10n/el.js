@@ -135,6 +135,7 @@ OC.L10N.register(
     "Authentication issue detected. Retrying…" : "Ανιχνεύθηκε ζήτημα πιστοποίησης. Επανάληψη προσπάθειας…",
     "Local changes are automatically saved to your device. Collaboration features will be unavailable until this issue is resolved." : "Οι τοπικές αλλαγές αποθηκεύονται αυτόματα στη συσκευή σας. Οι λειτουργίες συνεργασίας δεν θα είναι διαθέσιμες μέχρι να επιλυθεί αυτό το ζήτημα.",
     "Dismiss" : "Απόρριψη",
+    "Try again" : "Δοκιμάστε ξανά",
     "Guest" : "Επισκέπτης",
     "Delete thread" : "Διαγραφή νήματος",
     "Edit" : "Επεξεργασία",

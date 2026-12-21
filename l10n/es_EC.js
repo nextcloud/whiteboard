@@ -21,6 +21,7 @@ OC.L10N.register(
     "Comments" : "Comentarios",
     "Voting" : "Votación",
     "Dismiss" : "Descartar",
+    "Try again" : "Reintentar",
     "Guest" : "Invitado",
     "Delete thread" : "Eliminar hilo",
     "Edit" : "Editar",

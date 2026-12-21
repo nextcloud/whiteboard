@@ -153,6 +153,7 @@ OC.L10N.register(
     "This whiteboard was deleted or you no longer have access to it." : "Dieses Whiteboard wurde gelöscht oder Sie haben keinen Zugriff mehr darauf.",
     "Local changes are automatically saved to your device. Collaboration features will be unavailable until this issue is resolved." : "Lokale Änderungen werden automatisch auf Ihrem Gerät gespeichert. Kollaborationsfunktionen sind nicht verfügbar, bis dieses Problem behoben ist.",
     "Dismiss" : "Verwerfen",
+    "Try again" : "Erneut versuchen",
     "Guest" : "Gast",
     "Delete thread" : "Thema löschen",
     "Edit" : "Bearbeiten",

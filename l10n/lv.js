@@ -32,6 +32,7 @@ OC.L10N.register(
     "Unknown user" : "Nezināms lietotājs",
     "File" : "Datne",
     "Saving…" : "Saglabā...",
+    "Saved" : "Saglabāts",
     "Running" : "Skriešana",
     "Paused" : "Apturēts",
     "Finished" : "Pabeigts",

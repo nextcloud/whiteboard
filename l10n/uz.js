@@ -26,6 +26,7 @@ OC.L10N.register(
     "Unknown user" : "Unknown user",
     "File" : "Fayl",
     "Saving…" : "Saqlanmoqda...",
+    "Saved" : "Saqlangan",
     "Hours" : "Hours",
     "Reset" : "Qayta tiklash",
     "Status" : "Holat",

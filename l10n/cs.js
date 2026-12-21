@@ -90,6 +90,7 @@ OC.L10N.register(
     "Authentication issue detected. Retrying…" : "Zjištěn problém s ověřením se. Zkouší se znovu …",
     "Local changes are automatically saved to your device. Collaboration features will be unavailable until this issue is resolved." : "Lokální změny jsou automaticky ukládány na vašem zařízení. Funkce pro spolupráci nebudou do vyřešení tohoto problému k dispozici.",
     "Dismiss" : "Zahodit",
+    "Try again" : "Zkusit znovu",
     "Guest" : "Host",
     "Delete thread" : "Smazat vlákno",
     "Edit" : "Upravit",

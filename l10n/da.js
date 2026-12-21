@@ -153,6 +153,7 @@ OC.L10N.register(
     "This whiteboard was deleted or you no longer have access to it." : "Whiteboardet er slettet, eller du har ikke længere adgang til det.",
     "Local changes are automatically saved to your device. Collaboration features will be unavailable until this issue is resolved." : "Lokale ændringer gemmes automatisk på din enhed. Samarbejdsfunktionerne er ikke tilgængelige, før problemet er løst.",
     "Dismiss" : "Afvis",
+    "Try again" : "Prøv igen",
     "Guest" : "Gæst",
     "Delete thread" : "Slet tråd",
     "Edit" : "Rediger",

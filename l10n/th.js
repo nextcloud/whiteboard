@@ -21,6 +21,7 @@ OC.L10N.register(
     "Unknown" : "ไม่ทราบ",
     "Unknown user" : "ผู้ใช้ที่ไม่รู้จัก",
     "File" : "ไฟล์",
+    "Saved" : "บันทึกแล้ว",
     "Paused" : "หยุดชั่วคราว",
     "Finished" : "เสร็จสิ้น",
     "Hours" : "ชั่วโมง",

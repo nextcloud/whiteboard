@@ -12,6 +12,7 @@ OC.L10N.register(
     "Option" : "Opción",
     "Comments" : "Comentarios",
     "Dismiss" : "Despedir",
+    "Try again" : "Inténtalo de nuevo",
     "Edit" : "Editar",
     "Save" : "Guardar",
     "Add a comment" : "Agregar un comentario",

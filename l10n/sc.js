@@ -27,6 +27,7 @@ OC.L10N.register(
     "Unknown user" : "Utèntzia disconnota",
     "File" : "Archìviu",
     "Saving…" : "Sarvende...",
+    "Saved" : "Sarvadu",
     "Running" : "Cursa",
     "Paused" : "Suspèndidos",
     "Finished" : "Agabbadu",

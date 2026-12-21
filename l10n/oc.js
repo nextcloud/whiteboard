@@ -29,6 +29,7 @@ OC.L10N.register(
     "Stop recording" : "Arrestar l'enregistrament",
     "File" : "Fichier",
     "Saving…" : "Enregistrament…",
+    "Saved" : "Enregistrat",
     "Paused" : "En pausa",
     "Hours" : "Oras",
     "Minutes" : "Minutas",

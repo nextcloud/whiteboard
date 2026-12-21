@@ -39,6 +39,7 @@ OC.L10N.register(
     "Unknown user" : "Nepoznan uporabnik",
     "File" : "Datoteka",
     "Saving…" : "Poteka shranjevanje ...",
+    "Saved" : "Shranjeno",
     "Running" : "V teku",
     "Paused" : "V premoru",
     "Finished" : "Končano",

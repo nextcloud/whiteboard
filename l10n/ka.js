@@ -30,6 +30,7 @@ OC.L10N.register(
     "Unknown user" : "Unknown user",
     "File" : "ფაილი",
     "Saving…" : "Saving…",
+    "Saved" : "შენახული",
     "Running" : "Running",
     "Finished" : "Finished",
     "min" : "min",

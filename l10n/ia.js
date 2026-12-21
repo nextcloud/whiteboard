@@ -17,6 +17,7 @@ OC.L10N.register(
     "Unknown" : "Incognite",
     "Unknown user" : "Usator incognite",
     "Saving…" : "Salveguardante...",
+    "Saved" : "Salveguardate",
     "Finished" : "Finite",
     "Hours" : "Horas",
     "Minutes" : "Minutas",

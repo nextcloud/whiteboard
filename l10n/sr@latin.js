@@ -18,6 +18,7 @@ OC.L10N.register(
     "Online" : "Na mreži",
     "File" : "Fajl",
     "Saving…" : "Snimam…",
+    "Saved" : "Sačuvano",
     "Finished" : "Završeno",
     "Reset" : "Resetuj",
     "Open" : "Otvoren",

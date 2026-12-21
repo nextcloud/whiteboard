@@ -22,6 +22,7 @@ OC.L10N.register(
     "Duration" : "Dauer",
     "File" : "Fichier",
     "Saving…" : "Späichert …",
+    "Saved" : "Gespäichert",
     "Paused" : "Gepaust",
     "Hours" : "Stonnen",
     "Minutes" : "Minutten",
