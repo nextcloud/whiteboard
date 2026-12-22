@@ -228,6 +228,7 @@ OC.L10N.register(
     "Only me" : "Μόνο σε μένα",
     "Everyone in the organization" : "Όλους στον οργανισμό",
     "Saving…" : "Αποθήκευση…",
+    "Saved" : "Αποθηκεύτηκε",
     "Timer offline" : "Χρονόμετρο εκτός σύνδεσης",
     "Running" : "Σε εκτέλεση",
     "Paused" : "Σε παύση",

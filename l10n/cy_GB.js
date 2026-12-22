@@ -14,6 +14,7 @@ OC.L10N.register(
     "Connecting" : "Yn cysylltu",
     "Unknown" : "Anhysbys",
     "Duration" : "Hyd",
+    "Saved" : "Wedi'u cadw",
     "Running" : "Rhedeg",
     "min" : "mun",
     "Pause" : "Seibio",

@@ -14,6 +14,7 @@ OC.L10N.register(
     "Unknown user" : "Onbekende gebruiker",
     "File" : "Lêer",
     "Saving…" : "Bewaar…",
+    "Saved" : "Bewaar",
     "min" : "min",
     "Start" : "Begin",
     "Reset" : "Herstel",

@@ -23,6 +23,7 @@ OC.L10N.register(
     "Unknown user" : "Nekonata uzanto",
     "File" : "Dosiero",
     "Saving…" : "Konservado...",
+    "Saved" : "Konservita",
     "Running" : "Kuras",
     "Finished" : "Finita",
     "Hours" : "Horoj",

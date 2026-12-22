@@ -146,6 +146,7 @@ OC.L10N.register(
     "Recording unavailable" : "Grabación no disponible",
     "Contact your administrator to enable recording functionality." : "Contacta con tu administrador para activar la funcionalidad de grabación.",
     "Saving…" : "Guardando…",
+    "Saved" : "Guardado",
     "Running" : "Corriendo",
     "Paused" : "Pausado",
     "Finished" : "Finalizado",

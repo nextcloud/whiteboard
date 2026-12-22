@@ -13,6 +13,7 @@ OC.L10N.register(
     "Add a comment" : "Komentariya əlavə et",
     "Send" : "Göndər",
     "Unknown user" : "Istifadəçi tanınmır ",
+    "Saved" : "Saxlanıldı",
     "Finished" : "Bitdi",
     "Hours" : "Saatlar",
     "Minutes" : "Dəqiqələr",

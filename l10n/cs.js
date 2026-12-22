@@ -182,6 +182,7 @@ OC.L10N.register(
     "Available to" : "K dispozici pro",
     "Only me" : "Pouze mě",
     "Saving…" : "Ukládání …",
+    "Saved" : "Uloženo",
     "Timer offline" : "Časovač nedostupný",
     "Running" : "Běžící",
     "Paused" : "Pozastaveno",

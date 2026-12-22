@@ -153,6 +153,7 @@ OC.L10N.register(
     "This whiteboard was deleted or you no longer have access to it." : "Tahvel on kustutatud või sul pole sellele ligipääsu.",
     "Local changes are automatically saved to your device. Collaboration features will be unavailable until this issue is resolved." : "Kohalikud muudatused salvestatakse automaatselt kohalikku nutiseadmesse/arvutisse. Kuni see viga pole korras, siis ühitööfunktsionaalsus ei toimi.",
     "Dismiss" : "Loobu",
+    "This board could not be loaded" : "Selle tahvli laadimine ei õnnestunud",
     "Try again" : "Proovi uuesti",
     "Guest" : "Külaline",
     "Delete thread" : "Kustuta jutulõng",

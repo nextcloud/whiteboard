@@ -15,6 +15,7 @@ OC.L10N.register(
     "LIVE" : "WAR-EEUN",
     "Unknown user" : "Implijer dianv",
     "File" : "Restr",
+    "Saved" : "Enrollet",
     "Running" : "O redek",
     "Finished" : "Achuet",
     "min" : "mun",

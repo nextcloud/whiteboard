@@ -20,6 +20,7 @@ OC.L10N.register(
     "Unknown user" : "Ususario desconocido",
     "File" : "Archivo",
     "Saving…" : "Guardando...",
+    "Saved" : "Guardado",
     "Paused" : "Pausado",
     "Finished" : "Terminado",
     "Hours" : "Horas",

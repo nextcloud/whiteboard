@@ -15,6 +15,7 @@ OC.L10N.register(
     "Send" : "Pošalji",
     "Unknown" : "Nepoznato",
     "File" : "Datoteka",
+    "Saved" : "Spremljeno",
     "Hours" : "Sati",
     "Minutes" : "Minute",
     "Reset" : "Poništi",

@@ -238,6 +238,7 @@ OC.L10N.register(
     "Only me" : "Only me",
     "Everyone in the organization" : "Everyone in the organization",
     "Saving…" : "Saving…",
+    "Saved" : "Saved",
     "Timer offline" : "Timer offline",
     "Running" : "Running",
     "Paused" : "Paused",
