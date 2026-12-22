@@ -8,6 +8,7 @@ import { memo } from 'react'
 import { useBoardStatusStore } from '../stores/useBoardStatusStore.ts'
 import { useWhiteboardConfigStore } from '../stores/useWhiteboardConfigStore.ts'
 import { getBoardSync } from '../sync/boardSync.ts'
+import { productName } from '../utils/productName.ts'
 
 /** Covers a board that Nextcloud did not give this tab yet, instead of an empty board that looks editable */
 export const BoardUnavailable = memo(function BoardUnavailable() {
@@ -31,9 +32,9 @@ export const BoardUnavailable = memo(function BoardUnavailable() {
 	}
 	let message = t('whiteboard', 'Trying again in the background. If this does not go away, check your connection or ask your administrator.')
 	if (copyAt !== null) {
-		message = t('whiteboard', 'Nextcloud cannot read the stored file. Replace it with the copy on this device, or restore an earlier version of the file in Files.')
+		message = t('whiteboard', '{productName} cannot read the stored file. Replace it with the copy on this device, or restore an earlier version of the file in Files.', { productName: productName() })
 	} else if (status.reason === 'unreadable') {
-		message = t('whiteboard', 'Nextcloud cannot read the stored file. Restore an earlier version of the file in Files, or ask its owner to.')
+		message = t('whiteboard', '{productName} cannot read the stored file. Restore an earlier version of the file in Files, or ask its owner to.', { productName: productName() })
 	}
 	return (
 		<div className="board-unavailable" role="alert">

@@ -46,6 +46,9 @@ interface Window {
 		MimeType: {
 			getIconUrl: (mimeType: string) => string
 		}
+		theme?: {
+			name?: string
+		}
 	}
 	OCA?: {
 		Viewer?: {
