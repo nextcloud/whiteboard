@@ -2,8 +2,11 @@
     "Whiteboard" : "Bwrdd gwyn",
     "Delete" : "Dileu",
     "Close" : "Cau",
+    "Generating…" : "Wrthi'n cynhyrchu…",
     "Cancel" : "Cancel",
     "Update" : "Diweddaru",
+    "Question" : "Cwestiwn",
+    "Comments" : "Sylwadau",
     "Voting" : "Pleidleisio",
     "Dismiss" : "Dismiss",
     "Edit" : "Golygu",
@@ -12,12 +15,14 @@
     "Connecting" : "Yn cysylltu",
     "Unknown" : "Anhysbys",
     "Duration" : "Hyd",
+    "File" : "Ffeil",
     "Saved" : "Wedi'u cadw",
     "Running" : "Rhedeg",
     "min" : "mun",
     "Pause" : "Seibio",
     "Status" : "Statws",
     "Open" : "Ar Agor",
+    "Closed" : "Ar gau",
     "Vote" : "Pleidleisio"
 },"pluralForm" :"nplurals=4; plural=(n==1) ? 0 : (n==2) ? 1 : (n != 8 && n != 11) ? 2 : 3;"
 }

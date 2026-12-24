@@ -5,8 +5,10 @@
     "Delete" : "Borrar",
     "Advanced settings" : "Configuraciones avanzados",
     "Close" : "Cerrar",
+    "Generating…" : "Generando…",
     "Cancel" : "Cancel",
     "Update" : "Actualizar",
+    "Question" : "Pregunta",
     "Comments" : "Comentarios",
     "Dismiss" : "Descartar",
     "Try again" : "Reintentar",
@@ -28,6 +30,7 @@
     "min" : "min",
     "Reset" : "Reiniciar",
     "Pause" : "Pausar",
+    "Open" : "Abrir",
     "Closed" : "Cerrado",
     "Assistant" : "Asistente",
     "Just now" : "Justo ahora"

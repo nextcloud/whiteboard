@@ -7,8 +7,10 @@ OC.L10N.register(
     "Delete" : "Läschen",
     "Advanced settings" : "Erweidert Astellungen",
     "Close" : "Zoumaachen",
+    "Generating…" : "Gëtt generéiert…",
     "Cancel" : "Cancel",
     "Update" : "Update",
+    "Question" : "Fro",
     "Comments" : "Kommentarer",
     "Dismiss" : "Ofbriechen",
     "Edit" : "Änneren",
@@ -31,6 +33,7 @@ OC.L10N.register(
     "Pause" : "Paus",
     "Status" : "Status",
     "Open" : "Op",
+    "Closed" : "Zou",
     "Assistant" : "Assistent"
 },
 "nplurals=2; plural=(n != 1);");

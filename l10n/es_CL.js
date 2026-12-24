@@ -7,7 +7,9 @@ OC.L10N.register(
     "Delete" : "Eliminar",
     "Advanced settings" : "Configuraciones avanzados",
     "Close" : "Close",
+    "Generating…" : "Generando…",
     "Cancel" : "Cancel",
+    "Question" : "Pregunta",
     "Comments" : "Comentarios",
     "Dismiss" : "Descartar",
     "Try again" : "Reintentar",
@@ -28,6 +30,7 @@ OC.L10N.register(
     "min" : "min",
     "Reset" : "Restablecer",
     "Pause" : "Pausar",
+    "Open" : "Abrir",
     "Closed" : "Cerrado",
     "Assistant" : "Asistente",
     "Just now" : "Justo ahora"

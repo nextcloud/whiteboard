@@ -5,8 +5,10 @@
     "Delete" : "Borrar",
     "Advanced settings" : "Configuraciones avanzados",
     "Close" : "Cerrar",
+    "Generating…" : "Generando…",
     "Cancel" : "Cancel",
     "Update" : "Actualizar",
+    "Question" : "Pregunta",
     "Comments" : "Comentarios",
     "Dismiss" : "Descartar",
     "Try again" : "Reintentar",
@@ -19,6 +21,7 @@
     "Unknown user" : "Ususario desconocido",
     "File" : "Archivo",
     "Saving…" : "Guardando...",
+    "Saved" : "Guardado",
     "Paused" : "Pausado",
     "Finished" : "Terminado",
     "Hours" : "Horas",
@@ -26,6 +29,7 @@
     "min" : "min",
     "Reset" : "Restablecer",
     "Pause" : "Pausar",
+    "Open" : "Abrir",
     "Closed" : "Cerrado",
     "Just now" : "Justo ahora"
 },"pluralForm" :"nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"

@@ -6,6 +6,7 @@ OC.L10N.register(
     "Delete" : "Выдаліць",
     "Advanced settings" : "Пашыраныя налады",
     "Close" : "Закрыць",
+    "Generating…" : "Генерацыя…",
     "Add reaction" : "Дадаць рэакцыю",
     "_%n item_::_%n items_" : ["%n элемент","%n элементы","%n элементаў","%n элементаў"],
     "Recording" : "Запіс",

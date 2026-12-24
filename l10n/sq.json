@@ -5,9 +5,11 @@
     "Delete" : "Fshi",
     "Advanced settings" : "Rregullime të mëtejshme",
     "Close" : "Mbylleni",
+    "Generating…" : "Po gjenerohet…",
     "Insert Table" : "Fut tabelë",
     "Cancel" : "Cancel",
     "Update" : "Përditëso",
+    "Question" : "Pyetje",
     "Option" : "Opsion",
     "Comments" : "Komentet",
     "Dismiss" : "Hiq",
@@ -32,6 +34,7 @@
     "Reset" : "Rivendos",
     "Pause" : "Pauzë",
     "Status" : "Statusi",
+    "Open" : "I hapur",
     "Closed" : "I mbyllur",
     "Just now" : "Mu tani"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
