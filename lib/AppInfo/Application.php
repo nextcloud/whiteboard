@@ -63,9 +63,11 @@ class Application extends App implements IBootstrap {
 			// The viewer is part of the server, which no longer dispatches LoadViewer
 			$context->registerEventListener(HttpBeforeTemplateRenderedEvent::class, LoadViewerListener::class);
 			$context->registerEventListener(HttpBeforeTemplateRenderedEvent::class, LoadTextEditorListener::class);
+			$context->registerEventListener(HttpBeforeTemplateRenderedEvent::class, AddContentSecurityPolicyListener::class);
 		} else {
 			$context->registerEventListener(LoadViewer::class, LoadViewerListener::class);
 			$context->registerEventListener(LoadViewer::class, LoadTextEditorListener::class);
+			$context->registerEventListener(LoadViewer::class, AddContentSecurityPolicyListener::class);
 		}
 		if ($major >= 30) {
 			$context->registerTemplateProvider(GlobalTemplateProvider::class);

@@ -11,8 +11,12 @@ namespace OCA\Whiteboard\Listener;
 
 use OC\Security\CSP\ContentSecurityPolicy;
 use OC\Security\CSP\ContentSecurityPolicyManager;
+use OCA\Viewer\Event\LoadViewer;
 use OCA\Whiteboard\Service\ConfigService;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IRequest;
@@ -91,24 +95,77 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 		$this->assertSame(['\'self\''], $policy->getAllowedConnectDomains());
 	}
 
+	public function testAddsCollaborationCspWhereTheViewerAppIsLoaded(): void {
+		$this->assertAllowsCollaboration($this->handlePage(new LoadViewer()));
+	}
+
+	#[DataProvider('layoutWithFilesProvider')]
+	public function testAddsCollaborationCspWhereTheServerHasTheViewer(string $renderAs): void {
+		$this->assertAllowsCollaboration($this->handlePage($this->renderedPage($renderAs)));
+	}
+
+	public static function layoutWithFilesProvider(): array {
+		return [
+			'app page' => [TemplateResponse::RENDER_AS_USER],
+			'public page' => [TemplateResponse::RENDER_AS_PUBLIC],
+			'page without header' => [TemplateResponse::RENDER_AS_BASE],
+		];
+	}
+
+	#[DataProvider('layoutWithoutFilesProvider')]
+	public function testLeavesPagesWithoutFilesAlone(string $renderAs): void {
+		$policy = $this->handlePage($this->renderedPage($renderAs));
+
+		$this->assertSame(['\'self\''], $policy->getAllowedConnectDomains());
+		$this->assertNotContains('\'self\'', $policy->getAllowedWorkerSrcDomains());
+	}
+
+	public static function layoutWithoutFilesProvider(): array {
+		return [
+			'error page' => [TemplateResponse::RENDER_AS_ERROR],
+			'guest page' => [TemplateResponse::RENDER_AS_GUEST],
+			'fragment' => [TemplateResponse::RENDER_AS_BLANK],
+		];
+	}
+
+	private function assertAllowsCollaboration(ContentSecurityPolicy $policy): void {
+		$this->assertContains('https://whiteboard.example.com:3002', $policy->getAllowedConnectDomains());
+		$this->assertContains('wss://whiteboard.example.com:3002', $policy->getAllowedConnectDomains());
+		$this->assertContains('\'self\'', $policy->getAllowedWorkerSrcDomains());
+	}
+
+	private function renderedPage(string $renderAs): BeforeTemplateRenderedEvent {
+		return new BeforeTemplateRenderedEvent(true, new TemplateResponse('core', 'empty', [], $renderAs));
+	}
+
+	/** The policy of a page outside the listed paths, after $event was dispatched for it */
+	private function handlePage(Event $event): ContentSecurityPolicy {
+		return $this->handleRequest('/apps/collectives', event: $event);
+	}
+
 	private function handleRequest(
 		string $pathInfo,
 		string $method = 'GET',
 		string $backendUrl = 'https://whiteboard.example.com:3002/socket.io/',
 		bool $disableExternalLibraries = false,
+		?Event $event = null,
 	): ContentSecurityPolicy {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 		$request->method('getPathInfo')->willReturn($pathInfo);
 
-		$listener = new AddContentSecurityPolicyListener(
-			$request,
-			$this->createConfigService($backendUrl, $disableExternalLibraries),
-		);
-
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$policyManager = new ContentSecurityPolicyManager($dispatcher);
 
+		$listener = new AddContentSecurityPolicyListener(
+			$request,
+			$this->createConfigService($backendUrl, $disableExternalLibraries),
+			$policyManager,
+		);
+
+		if ($event !== null) {
+			$listener->handle($event);
+		}
 		$listener->handle(new AddContentSecurityPolicyEvent($policyManager));
 
 		return $policyManager->getDefaultPolicy();
