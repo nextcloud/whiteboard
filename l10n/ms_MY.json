@@ -3,8 +3,11 @@
     "Save settings" : "Simpan tetapan",
     "Delete" : "Padam",
     "Close" : "Tutup",
+    "Generating…" : "Menjana…",
     "Cancel" : "Cancel",
     "Update" : "Kemaskini",
+    "Question" : "Soalan",
+    "Comments" : "Ulasan",
     "Dismiss" : "Dismiss",
     "Try again" : "Cuba lagi",
     "Edit" : "Sunting",
@@ -16,6 +19,8 @@
     "Saving…" : "Menyimpan…",
     "Saved" : "Disimpan",
     "Pause" : "Jeda",
+    "Open" : "Dibuka",
+    "Closed" : "Ditutup",
     "Assistant" : "Pembantu",
     "Version {version}" : "Versi {version}"
 },"pluralForm" :"nplurals=1; plural=0;"

@@ -6,9 +6,11 @@ OC.L10N.register(
     "Delete" : "ลบ",
     "Advanced settings" : "การตั้งค่าขั้นสูง",
     "Close" : "ปิด",
+    "Generating…" : "กำลังสร้าง…",
     "Generate" : "สร้าง",
     "Cancel" : "Cancel",
     "Update" : "อัปเดต",
+    "Question" : "คำถาม",
     "Comments" : "ความคิดเห็น",
     "Dismiss" : "ยกเลิก",
     "Edit" : "แก้ไข",
@@ -31,6 +33,7 @@ OC.L10N.register(
     "Pause" : "หยุดชั่วคราว",
     "Status" : "สถานะ",
     "Open" : "เปิด",
+    "Closed" : "ปิดแล้ว",
     "Just now" : "เมื่อสักครู่"
 },
 "nplurals=1; plural=0;");

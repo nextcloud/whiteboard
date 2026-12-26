@@ -3,8 +3,11 @@
     "Save settings" : "सेटिंग्स सहेजें",
     "Delete" : "Delete",
     "Close" : "Close",
+    "Generating…" : "बनाया जा रहा है…",
     "Cancel" : "Cancel",
     "Update" : "अपडेट करें",
+    "Question" : "प्रश्न",
+    "Comments" : "टिप्पणियाँ",
     "Dismiss" : "Dismiss",
     "Try again" : "फिर से प्रयास करें",
     "Edit" : "संपादित करें",
@@ -14,6 +17,8 @@
     "File" : "फ़ाइल",
     "Saving…" : "सहेजा जा रहा है…",
     "Saved" : "सहेजा गया",
+    "Open" : "खुला",
+    "Closed" : "बंद",
     "Assistant" : "सहायक",
     "Version {version}" : "संस्करण {version}"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"

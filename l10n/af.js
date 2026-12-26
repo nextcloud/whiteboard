@@ -4,8 +4,10 @@ OC.L10N.register(
     "Delete" : "Skrap",
     "Advanced settings" : "Gevorderde instellings",
     "Close" : "Close",
+    "Generating…" : "Genereer tans…",
     "Cancel" : "Cancel",
     "Update" : "Werk by",
+    "Question" : "Vraag",
     "Comments" : "Kommentare",
     "Dismiss" : "Ontslaan",
     "Save" : "Stoor",
@@ -18,6 +20,7 @@ OC.L10N.register(
     "min" : "min",
     "Start" : "Begin",
     "Reset" : "Herstel",
-    "Open" : "Open"
+    "Open" : "Open",
+    "Closed" : "Gesluit"
 },
 "nplurals=2; plural=(n != 1);");

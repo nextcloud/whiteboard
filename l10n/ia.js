@@ -4,8 +4,10 @@ OC.L10N.register(
     "Delete" : "Deler",
     "Advanced settings" : "Configurationes avantiate",
     "Close" : "Clauder",
+    "Generating…" : "Generation…",
     "Cancel" : "Cancel",
     "Update" : "Actualisation",
+    "Question" : "Question",
     "Comments" : "Commentarios",
     "Dismiss" : "Dimitter",
     "Edit" : "Modificar",
@@ -16,6 +18,7 @@ OC.L10N.register(
     "Connecting" : "Connectente",
     "Unknown" : "Incognite",
     "Unknown user" : "Usator incognite",
+    "File" : "File",
     "Saving…" : "Salveguardante...",
     "Saved" : "Salveguardate",
     "Finished" : "Finite",
@@ -25,6 +28,8 @@ OC.L10N.register(
     "Start" : "Initio",
     "Reset" : "Re-fixar",
     "Pause" : "Pausar",
+    "Open" : "Aperte",
+    "Closed" : "Claudite",
     "Just now" : "Justo ora"
 },
 "nplurals=2; plural=(n != 1);");

@@ -302,7 +302,7 @@ OC.L10N.register(
     "Add as drawing" : "新增為繪圖",
     "Status" : "狀態",
     "Open" : "開啟",
-    "Closed" : " 關閉",
+    "Closed" : "已關閉",
     "Vote" : "投票",
     "Voted" : "已投票",
     "_%n vote_::_%n votes_" : ["%n 個投票"],

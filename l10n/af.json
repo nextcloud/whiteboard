@@ -2,8 +2,10 @@
     "Delete" : "Skrap",
     "Advanced settings" : "Gevorderde instellings",
     "Close" : "Close",
+    "Generating…" : "Genereer tans…",
     "Cancel" : "Cancel",
     "Update" : "Werk by",
+    "Question" : "Vraag",
     "Comments" : "Kommentare",
     "Dismiss" : "Ontslaan",
     "Save" : "Stoor",
@@ -16,6 +18,7 @@
     "min" : "min",
     "Start" : "Begin",
     "Reset" : "Herstel",
-    "Open" : "Open"
+    "Open" : "Open",
+    "Closed" : "Gesluit"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
