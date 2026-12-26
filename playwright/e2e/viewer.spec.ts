@@ -5,7 +5,7 @@
 
 import { expect } from '@playwright/test'
 import { test } from '../support/fixtures/random-user'
-import { createWhiteboard, getCanvasForInteraction, openFilesApp } from '../support/utils'
+import { createWhiteboard, drawRectangle, getCanvasForInteraction, openFilesApp, waitForCanvas } from '../support/utils'
 
 test.beforeEach(async ({ page }) => {
 	await openFilesApp(page)
@@ -43,4 +43,29 @@ test('open a whiteboard', async ({ page }) => {
 
 	// Assert that we hide the embeddable toolbar button
 	await expect(page.locator('[data-testid="toolbar-embeddable"]').filter({ hasText: 'Web Embed' })).toBeHidden()
+})
+
+test('a board opened outside Files is saved to the server', async ({ page, user }) => {
+	test.setTimeout(60000)
+	const folderUrl = `/remote.php/dav/files/${user.userId}`
+	const boardUrl = `${folderUrl}/Outside.whiteboard`
+	// Up to Nextcloud 35 the personal settings load the viewer to show this PDF,
+	// from Nextcloud 36 on every page has it.
+	for (const url of [`${folderUrl}/Reasons to use Nextcloud.pdf`, boardUrl]) {
+		const stored = await page.evaluate(async (url) => {
+			const headers = { requesttoken: (window as any).OC.requestToken }
+			return (await fetch(url, { method: 'PUT', headers })).ok
+		}, url)
+		expect(stored).toBe(true)
+	}
+
+	await page.goto('settings/user')
+	await page.waitForFunction(() => Boolean((window as any).OCA?.Viewer?.open))
+	await page.evaluate(() => (window as any).OCA.Viewer.open({ path: '/Outside.whiteboard' }))
+	await waitForCanvas(page)
+	await drawRectangle(page, { x: 300, y: 450 })
+
+	await expect.poll(async () => page.evaluate(async (url) => {
+		return (await fetch(url, { cache: 'no-store' })).text()
+	}, boardUrl), { timeout: 30000 }).toMatch(/"type":\s*"rectangle"/)
 })

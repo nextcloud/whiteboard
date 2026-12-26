@@ -73,6 +73,20 @@ export async function createWhiteboard(page: Page, { name }: { name?: string } =
 
 type Point = { x: number, y: number }
 
+// A new rectangle: unlike a text click, it never edits an element that lies
+// under the cursor in this session's view
+export async function drawRectangle(page: Page, point: Point) {
+	await page.getByTitle(/^Rectangle/).locator('div').click()
+	const box = await (await getCanvasForInteraction(page)).boundingBox()
+	if (!box) {
+		throw new Error('Canvas not found')
+	}
+	await page.mouse.move(box.x + point.x, box.y + point.y)
+	await page.mouse.down()
+	await page.mouse.move(box.x + point.x + 80, box.y + point.y + 60, { steps: 5 })
+	await page.mouse.up()
+}
+
 type OpenWhiteboardFromFilesOptions = {
 	preferSharedView?: boolean
 }
