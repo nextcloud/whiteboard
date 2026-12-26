@@ -12,6 +12,7 @@ const defaultMockValues = {
 	PORT: '3002',
 	HOST: '0.0.0.0',
 	NEXTCLOUD_URL: 'http://localhost:3002',
+	NEXTCLOUD_ADDITIONAL_URLS: [],
 	CACHED_TOKEN_TTL: 10 * 60 * 1000,
 	// WebSocket compression setting
 	COMPRESSION_ENABLED: true,
@@ -33,18 +34,20 @@ export function createConfigMock(customValues = {}) {
 			return mockValues.NEXTCLOUD_URL
 		},
 		get CORS_ORIGINS() {
-			try {
-				const fullUrl = new URL(mockValues.NEXTCLOUD_URL)
-				const baseOrigin = `${fullUrl.protocol}//${fullUrl.host}`
-				const origins = [mockValues.NEXTCLOUD_URL]
-
-				if (baseOrigin !== mockValues.NEXTCLOUD_URL) {
-					origins.push(baseOrigin)
+			const origins = []
+			for (const url of [mockValues.NEXTCLOUD_URL, ...mockValues.NEXTCLOUD_ADDITIONAL_URLS]) {
+				try {
+					const fullUrl = new URL(url)
+					for (const origin of [url, `${fullUrl.protocol}//${fullUrl.host}`]) {
+						if (!origins.includes(origin)) {
+							origins.push(origin)
+						}
+					}
+				} catch {
+					origins.push(url)
 				}
-				return origins
-			} catch {
-				return [mockValues.NEXTCLOUD_URL]
 			}
+			return origins
 		},
 	}
 

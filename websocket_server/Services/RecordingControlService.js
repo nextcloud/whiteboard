@@ -86,11 +86,15 @@ export default class RecordingControlService {
 				throw new Error('Invalid recording URL')
 			}
 
-			const allowedOrigin = new URL(Config.NEXTCLOUD_URL).origin
 			const recordingUrlParsed = new URL(recordingUrl)
 
-			if (recordingUrlParsed.origin !== allowedOrigin) {
-				throw new Error('Invalid recording URL: does not match configured NEXTCLOUD_URL')
+			if (!Config.CORS_ORIGINS.includes(recordingUrlParsed.origin)) {
+				throw new Error('Invalid recording URL: does not match NEXTCLOUD_URL or NEXTCLOUD_ADDITIONAL_URLS')
+			}
+
+			const recordingPath = recordingUrlParsed.pathname.match(/\/(?:index\.php\/)?apps\/whiteboard\/recording\/([^/]+)\/[^/]+$/)
+			if (!recordingPath || recordingPath[1] !== roomID) {
+				throw new Error('Invalid recording URL: unexpected path')
 			}
 
 			if (recordingUrlParsed.searchParams.get('token') !== uploadToken) {
@@ -123,8 +127,16 @@ export default class RecordingControlService {
 			if (!isSameRecordingUser(claims.userid, socketData.user.id) || String(claims.fileId) !== roomID) {
 				throw new Error('Unauthorized')
 			}
+			// The user may use any hostname of Nextcloud, but the bot always opens the board on NEXTCLOUD_URL, so the
+			// container needs to reach only one hostname. Only the language is taken from the URL the browser sent.
+			const nextcloudUrl = new URL(Config.NEXTCLOUD_URL)
+			const basePath = nextcloudUrl.pathname.replace(/\/$/, '')
+			const botRecordingUrl = new URL(`${nextcloudUrl.origin}${basePath}/index.php/apps/whiteboard/recording/${roomID}/${encodeURIComponent(claims.userid)}`)
+			const lang = recordingUrlParsed.searchParams.get('lang')
+			if (lang) {
+				botRecordingUrl.searchParams.set('lang', lang)
+			}
 			// The bot only watches the board, with a token the backend keeps renewing
-			const botRecordingUrl = new URL(recordingUrl)
 			botRecordingUrl.searchParams.set('token', signRecordingToken(claims, { readOnly: true }))
 
 			const ownRecorder = new RecordingService()
@@ -135,7 +147,7 @@ export default class RecordingControlService {
 				this.#handleRecorderError(errorRecordingKey, ownRecorder)
 					.catch((error) => console.error(`[${sessionKey}] Ending the failed recording failed:`, error))
 			})
-			console.log(`[${sessionKey}] Initializing recording at ${withoutToken(recordingUrl)}`)
+			console.log(`[${sessionKey}] Initializing recording at ${withoutToken(botRecordingUrl.toString())}`)
 
 			if (!await recorder.init(botRecordingUrl.toString(), roomID, socketData.user.id)) {
 				throw new Error('Recorder initialization failed')
