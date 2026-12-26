@@ -13,6 +13,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useBoardStatusStore } from '../stores/useBoardStatusStore.ts'
 import { useWhiteboardConfigStore } from '../stores/useWhiteboardConfigStore.ts'
 import { UNSAVED_LATE_AFTER } from '../sync/boardSync.ts'
+import { productName } from '../utils/productName.ts'
 
 function time(timestamp: number): string {
 	return new Date(timestamp).toLocaleTimeString(getCanonicalLocale(), { hour: '2-digit', minute: '2-digit' })
@@ -27,7 +28,7 @@ function time(timestamp: number): string {
 function notSavedDescription(reason: BoardSyncStatus['reason'], since: string): string {
 	switch (reason) {
 		case 'unauthorized':
-			return t('whiteboard', 'Changes made since {time} were not saved because Nextcloud no longer accepts this session. They are kept on this device. Log in again, then reload the board.', { time: since })
+			return t('whiteboard', 'Changes made since {time} were not saved because {productName} no longer accepts this session. They are kept on this device. Log in again, then reload the board.', { time: since, productName: productName() })
 		case 'forbidden':
 			return t('whiteboard', 'Changes made since {time} were not saved because you can no longer edit this board. They are kept on this device. Ask the owner for edit access, then reload the board.', { time: since })
 		case 'gone':
@@ -39,7 +40,7 @@ function notSavedDescription(reason: BoardSyncStatus['reason'], since: string): 
 		case 'upgrade':
 			return t('whiteboard', 'Changes made since {time} were not saved because this board needs a newer version of Whiteboard. They are kept on this device. Reload the page to update.', { time: since })
 		default:
-			return t('whiteboard', 'Changes made since {time} have not reached Nextcloud yet. They are kept on this device and saved once Nextcloud can be reached. Keep this page open until then.', { time: since })
+			return t('whiteboard', 'Changes made since {time} have not reached {productName} yet. They are kept on this device and saved once {productName} can be reached. Keep this page open until then.', { time: since, productName: productName() })
 	}
 }
 
@@ -79,7 +80,7 @@ export const SaveStatusIndicator = memo(function SaveStatusIndicator() {
 					? t('whiteboard', 'Image added at {time} is not saved', { time: time(unsavedSince) })
 					: t('whiteboard', 'Not saved since {time}', { time: time(unsavedSince) }),
 				description: status.notKept
-					? t('whiteboard', 'Changes made since {time} have not reached Nextcloud, and this device could not keep them, for example because its storage is full. They are lost if you close or reload this page.', { time: time(unsavedSince) })
+					? t('whiteboard', 'Changes made since {time} have not reached {productName}, and this device could not keep them, for example because its storage is full. They are lost if you close or reload this page.', { time: time(unsavedSince), productName: productName() })
 					: notSavedDescription(status.reason, time(unsavedSince)),
 			}
 		: unsavedSince !== null || status.saving
@@ -87,15 +88,15 @@ export const SaveStatusIndicator = memo(function SaveStatusIndicator() {
 					name: 'saving',
 					icon: mdiCloudSyncOutline,
 					text: t('whiteboard', 'Saving…'),
-					description: t('whiteboard', 'Saving your changes to Nextcloud…'),
+					description: t('whiteboard', 'Saving your changes to {productName}…', { productName: productName() }),
 				}
 			: {
 					name: 'saved',
 					icon: mdiCloudCheckOutline,
 					text: t('whiteboard', 'Saved'),
 					description: status.savedAt
-						? t('whiteboard', 'All changes are saved to Nextcloud (last save at {time}).', { time: time(status.savedAt) })
-						: t('whiteboard', 'All changes are saved to Nextcloud.'),
+						? t('whiteboard', 'All changes are saved to {productName} (last save at {time}).', { time: time(status.savedAt), productName: productName() })
+						: t('whiteboard', 'All changes are saved to {productName}.', { productName: productName() }),
 				}
 	const open = expanded || notSaved
 
