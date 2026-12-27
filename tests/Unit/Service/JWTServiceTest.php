@@ -19,9 +19,9 @@ use Test\TestCase;
 final class JWTServiceTest extends TestCase {
 	private const SECRET = 'a-secret-long-enough-for-hs256-tokens-0123456789';
 
-	private function service(): JWTService {
+	private function service(string $secret = self::SECRET): JWTService {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getAppValueString')->willReturn(self::SECRET);
+		$appConfig->method('getAppValueString')->willReturn($secret);
 		return new JWTService(new ConfigService($appConfig, $this->createMock(IConfig::class)));
 	}
 
@@ -47,5 +47,22 @@ final class JWTServiceTest extends TestCase {
 	public function testATokenWithoutAUserIsRefused(): void {
 		$this->expectException(UnauthorizedException::class);
 		$this->service()->getUserIdFromJWT($this->token(['fileId' => 7]), 7);
+	}
+
+	public function testAShortSecretSignsLikeTheWebsocketServer(): void {
+		$service = $this->service('some-random-secret');
+		$token = $service->generateJWTFromPayload(['userid' => 'alice', 'fileId' => 7]);
+
+		[$header, $payload, $signature] = explode('.', $token);
+		$this->assertSame(JWT::urlsafeB64Encode(hash_hmac('sha256', $header . '.' . $payload, 'some-random-secret', true)), $signature);
+		$this->assertSame('alice', $service->getUserIdFromJWT($token, 7));
+	}
+
+	public function testWithoutASecretNoTokenIsAccepted(): void {
+		$service = $this->service('');
+		$token = $service->generateJWTFromPayload(['userid' => 'alice', 'fileId' => 7]);
+
+		$this->expectException(UnauthorizedException::class);
+		$service->getUserIdFromJWT($token, 7);
 	}
 }
