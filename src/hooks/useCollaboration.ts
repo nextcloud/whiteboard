@@ -17,6 +17,7 @@ import type {
 import { restoreElements } from '@nextcloud/excalidraw'
 import { loadState } from '@nextcloud/initial-state'
 import { mergeElementsWithMetadata } from '../utils/mergeElementsWithMetadata'
+import { restoreRemoteElements } from '../utils/restoreRemoteElements.ts'
 import { io } from 'socket.io-client'
 import { useExcalidrawStore } from '../stores/useExcalidrawStore'
 import { useJWTStore } from '../stores/useJwtStore'
@@ -107,7 +108,7 @@ export function useCollaboration() {
 
 			try {
 				// Restore and reconcile elements
-				const restoredRemoteElements = restoreElements(remoteElements, null)
+				const restoredRemoteElements = restoreRemoteElements(remoteElements)
 				const localElements = excalidrawAPI.getSceneElementsIncludingDeleted() || []
 				const appState = excalidrawAPI.getAppState()
 				const reconciledElements = mergeElementsWithMetadata(localElements, restoredRemoteElements, appState)
