@@ -11,6 +11,7 @@ namespace OCA\Whiteboard\Service;
 
 use JsonException;
 use LogicException;
+use OC\Files\ObjectStore\ObjectStoreStorage;
 use OC\ServerNotAvailableException;
 use OCA\Whiteboard\Exception\BoardBehindException;
 use OCA\Whiteboard\Exception\BoardBusyException;
@@ -18,6 +19,7 @@ use OCA\Whiteboard\Exception\BoardReplacedException;
 use OCA\Whiteboard\Exception\BoardUnreadableException;
 use OCA\Whiteboard\Model\BoardState;
 use OCA\Whiteboard\Model\User;
+use OCP\AppFramework\Db\TTransactional;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Events\Node\BeforeNodeReadEvent;
@@ -29,6 +31,7 @@ use OCP\HintException;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use OCP\Security\ISecureRandom;
@@ -47,6 +50,8 @@ use Throwable;
  * of the bytes the state was last brought in line with.
  */
 class BoardSyncService {
+	use TTransactional;
+
 	private const LOCK_WAIT_SECONDS = 10;
 	// A reserved write that has not landed after this long belongs to a request that died
 	private const PENDING_TIMEOUT_SECONDS = 600;
@@ -55,7 +60,7 @@ class BoardSyncService {
 	private const RECENT_CHANGES_MAX_REVISIONS = 50;
 	private const RECENT_CHANGES_MAX_BYTES = 64 * 1024;
 
-	/** @var array<int,array{digest: string, replaced: \Closure(): bool, checked: bool, outside: bool, unchecked: bool, landed: bool}> boards this PHP request is writing, the digest of the bytes the write replaces, whether someone else wrote the file since, whether the storage wrapper checked the write, found such a write, could not check, and wrote */
+	/** @var array<int,array{digest: string, unchanged: \Closure(IStorage, string): bool, replaced: \Closure(): bool, checked: bool, outside: bool, unchecked: bool, landed: bool}> boards this PHP request is writing, the digest of the bytes the write replaces, whether the file cache alone tells they are still there, whether someone else wrote the file since, whether the storage wrapper checked the write, found such a write, could not check, and wrote */
 	private static array $writing = [];
 
 	private ICache $changeCache;
@@ -71,13 +76,14 @@ class BoardSyncService {
 		ICacheFactory $cacheFactory,
 		IConfig $config,
 		private IEventDispatcher $dispatcher,
+		private IDBConnection $db,
 	) {
 		$this->changeCache = $cacheFactory->createDistributed('whiteboard-changes');
 		$this->fileLocking = $config->getSystemValueBool('filelocking.enabled', true);
 	}
 
 	/**
-	 * @return array{digest: string, replaced: \Closure(): bool, checked: bool, outside: bool, unchecked: bool, landed: bool}
+	 * @return array{digest: string, unchanged: \Closure(IStorage, string): bool, replaced: \Closure(): bool, checked: bool, outside: bool, unchecked: bool, landed: bool}
 	 */
 	private static function ownWrite(int $fileId): array {
 		return self::$writing[$fileId];
@@ -112,13 +118,17 @@ class BoardSyncService {
 		}
 		self::$writing[$fileId]['checked'] = true;
 		try {
-			$bytes = $storage->file_get_contents($path);
-			if ($bytes === false) {
-				throw new GenericFileException('The board cannot be read');
+			if (($own['unchanged'])($storage, $path)) {
+				$replaced = false;
+			} else {
+				$bytes = $storage->file_get_contents($path);
+				if ($bytes === false) {
+					throw new GenericFileException('The board cannot be read');
+				}
+				$replaced = hash('sha256', $bytes) !== $own['digest'];
 			}
-			// Files' version restore copies its bytes before it updates the file cache, so only the bytes tell.
 			// A restore can write back the same bytes; it still starts a new epoch
-			$replaced = hash('sha256', $bytes) !== $own['digest'] || ($own['replaced'])();
+			$replaced = $replaced || ($own['replaced'])();
 		} catch (Throwable) {
 			self::$writing[$fileId]['unchecked'] = true;
 			return false;
@@ -382,7 +392,7 @@ class BoardSyncService {
 			'bytes' => $bytes,
 			'digest' => $digest,
 			// Taken under the shared lock: a write that waits for reads looks at the bytes again only when the file changed since
-			'stamp' => $this->fileLocking ? self::stamp($file) : null,
+			'stamp' => $this->fileLocking ? self::stamp($file->getStorage(), $file->getInternalPath()) : null,
 		];
 	}
 
@@ -399,7 +409,15 @@ class BoardSyncService {
 	private function write(File $file, BoardState $state, array $write, ?array $changes): ?BoardState {
 		$reserved = $write['reserved'];
 		$fileId = $file->getId();
-		self::$writing[$fileId] = ['digest' => $state->digest, 'replaced' => fn (): bool => $this->states->find($fileId)?->outsideWrite ?? false, 'checked' => false, 'outside' => false, 'unchecked' => false, 'landed' => false];
+		self::$writing[$fileId] = [
+			'digest' => $state->digest,
+			'unchanged' => fn (IStorage $storage, string $path): bool => $this->isUnchangedObject($storage, $path, $write['stamp']),
+			'replaced' => fn (): bool => $this->states->find($fileId)?->outsideWrite ?? false,
+			'checked' => false,
+			'outside' => false,
+			'unchecked' => false,
+			'landed' => false,
+		];
 		$deadline = microtime(true) + (float)self::LOCK_WAIT_SECONDS;
 		$delay = 20000;
 		try {
@@ -500,15 +518,29 @@ class BoardSyncService {
 	 * file cache since `$stamp`, or else by its bytes
 	 */
 	private static function holds(File $file, ?string $stamp, string $digest): bool {
-		return ($stamp !== null && self::stamp($file) === $stamp) || hash('sha256', $file->getContent()) === $digest;
+		return ($stamp !== null && self::stamp($file->getStorage(), $file->getInternalPath()) === $stamp) || hash('sha256', $file->getContent()) === $digest;
+	}
+
+	/**
+	 * Whether the file cache proves that the object at `$path` is still the one
+	 * `$stamp` was taken of, without a download. Object storage updates the
+	 * file cache as part of each write, under the file's lock. Other storages
+	 * do so later: Files' version restore copies its bytes and releases the
+	 * lock first, so there only the bytes tell.
+	 */
+	private function isUnchangedObject(IStorage $storage, string $path, ?string $stamp): bool {
+		return $stamp !== null
+			&& $storage->instanceOfStorage(ObjectStoreStorage::class)
+			// In a transaction, because a read replica may lag behind the write to find
+			&& $this->atomic(static fn (): ?string => self::stamp($storage, $path), $this->db) === $stamp;
 	}
 
 	/**
 	 * The file cache's ETag, size and modification time of the file, read
 	 * afresh, or null when the cache has no entry for it
 	 */
-	private static function stamp(File $file): ?string {
-		$entry = $file->getStorage()->getCache()->get($file->getInternalPath());
+	private static function stamp(IStorage $storage, string $path): ?string {
+		$entry = $storage->getCache()->get($path);
 		return $entry === false ? null : $entry->getEtag() . ':' . $entry->getSize() . ':' . $entry->getMTime();
 	}
 

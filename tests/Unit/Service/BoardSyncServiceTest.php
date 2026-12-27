@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Whiteboard\Service;
 
 use OC\Files\Cache\CacheEntry;
+use OC\Files\ObjectStore\ObjectStoreStorage;
 use OC\Memcache\ArrayCache;
 use OC\ServerNotAvailableException;
 use OCA\Whiteboard\Exception\BoardBehindException;
@@ -158,6 +159,8 @@ class BoardSyncServiceTest extends TestCase {
 	// The bytes the file cache entry still describes after a write that has not updated it yet; otherwise it follows the bytes, as for writes through Nextcloud
 	private ?string $cachedBytes = null;
 	private IStorage $storage;
+	// Whether the file is an object in Nextcloud's primary object storage
+	private bool $objectStorage = false;
 	private int $now = 1000;
 	private ArrayCache $cache;
 	/** @var \Closure(ILockingProvider): BoardSyncService */
@@ -196,6 +199,7 @@ class BoardSyncServiceTest extends TestCase {
 			: false);
 		$this->storage = $this->createMock(IStorage::class);
 		$this->storage->method('getCache')->willReturn($fileCache);
+		$this->storage->method('instanceOfStorage')->willReturnCallback(fn (string $class): bool => $class === ObjectStoreStorage::class && $this->objectStorage);
 		$this->storage->method('file_get_contents')->willReturnCallback(function (string $path) use ($read) {
 			$this->seen[] = 'unlocked read';
 			if ($this->unlockedReadError !== null) {
@@ -258,6 +262,7 @@ class BoardSyncServiceTest extends TestCase {
 				$cacheFactory,
 				$config,
 				$dispatcher,
+				$this->createMock(IDBConnection::class),
 			);
 		};
 		$this->service = $this->serviceWithLocking(new MemoryLockingProvider());
@@ -670,6 +675,43 @@ class BoardSyncServiceTest extends TestCase {
 
 		$this->assertSame(['a@1'], $this->stored());
 		$this->assertSame(2, $this->reads);
+	}
+
+	public function testASaveOnObjectStorageDownloadsTheFileOnce(): void {
+		$this->objectStorage = true;
+		$sync = $this->service->read($this->file, null, null)['sync'];
+		$this->reads = 0;
+
+		$this->service->save($this->file, $sync['epoch'], $sync['rev'], [$this->box('a', 1)], [], $this->actor());
+
+		$this->assertSame(['a@1'], $this->stored());
+		$this->assertSame(1, $this->reads);
+	}
+
+	public static function fileLocking(): array {
+		return ['with file locking' => [true], 'without file locking' => [false]];
+	}
+
+	#[DataProvider('fileLocking')]
+	public function testAnUploadToObjectStorageRightBeforeTheWriteIsKept(bool $fileLocking): void {
+		$this->objectStorage = true;
+		$this->service = $fileLocking ? $this->service : $this->serviceWithoutFileLocking();
+		$sync = $this->service->read($this->file, null, null)['sync'];
+		$this->beforeWrite = function () use ($fileLocking): void {
+			$this->beforeWrite = null;
+			// Without locks the save can meet an upload that has not updated the file cache yet
+			$this->cachedBytes = $fileLocking ? null : $this->bytes;
+			$this->bytes = json_encode(['elements' => [$this->box('uploaded', 1)]]);
+		};
+
+		try {
+			$this->service->save($this->file, $sync['epoch'], $sync['rev'], [$this->box('a', 1)], [], $this->actor());
+			$this->fail('The save overwrote the upload');
+		} catch (BoardReplacedException $e) {
+			$this->assertNotSame($sync['epoch'], $e->state->epoch);
+		}
+
+		$this->assertSame(['uploaded@1'], $this->stored());
 	}
 
 	public function testNoUploadLandsWhileASaveMergesItsChanges(): void {
