@@ -24,6 +24,7 @@ OC.L10N.register(
     "Add option" : "Afegeix una opció",
     "Comments" : "Comentaris",
     "Voting" : "Votació",
+    "Access Denied" : "Accés denegat",
     "Dismiss" : "Descarta",
     "Try again" : "Torneu-ho a provar",
     "Guest" : "Convidat",
