@@ -19,6 +19,7 @@ OC.L10N.register(
     "Edit" : "Modìfica",
     "Save" : "Sarva",
     "Reply" : "Risponde",
+    "Send" : "Send",
     "No comments yet" : "Perunu cummentu ancora",
     "Unknown" : "Disconnotu",
     "Following" : "Sighende",

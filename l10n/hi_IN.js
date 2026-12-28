@@ -14,6 +14,7 @@ OC.L10N.register(
     "Try again" : "फिर से प्रयास करें",
     "Edit" : "संपादित करें",
     "Save" : "Save",
+    "Send" : "Send",
     "Online" : "ऑनलाइन",
     "Unknown" : "अज्ञात",
     "File" : "फ़ाइल",
