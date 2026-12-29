@@ -42,6 +42,8 @@ class AddContentSecurityPolicyListenerTest extends TestCase {
 			'direct file route with index.php' => ['/index.php/f/12345'],
 			'public share route' => ['/s/shareToken'],
 			'public share route with index.php' => ['/index.php/s/shareToken'],
+			'team page' => ['/apps/circles/teams/team/abc123/app/whiteboard/12345'],
+			'team page with index.php' => ['/index.php/apps/circles/teams/team/abc123/app/whiteboard/12345'],
 			'talk app' => ['/apps/spreed'],
 			'talk room' => ['/apps/spreed/room/abc123'],
 			'talk room with index.php' => ['/index.php/apps/spreed/room/abc123'],
