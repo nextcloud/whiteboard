@@ -64,7 +64,7 @@ export function useReadOnlyState() {
 
 		try {
 			const token = await getJWT()
-			if (token) {
+			if (token && useWhiteboardConfigStore.getState().fileId === fileId) {
 				const parsedToken = parseJwt(token)
 				if (parsedToken && parsedToken.isFileReadOnly !== undefined) {
 					console.log(`[Permissions] JWT indicates ${parsedToken.isFileReadOnly ? 'read-only' : 'write'} access`)

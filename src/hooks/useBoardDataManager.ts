@@ -22,7 +22,8 @@ import { sanitizeAppStateForSync } from '../utils/sanitizeAppState'
 export function useBoardDataManager() {
 	const [isLoading, setIsLoading] = useState(true)
 	const loadingTimeoutsRef = useRef<Set<NodeJS.Timeout>>(new Set())
-	const currentFileIdRef = useRef<number | null>(null)
+	// Raised by every load and by closing the board, so that a load can tell it is outdated
+	const currentLoadRef = useRef(0)
 
 	const {
 		fileId,
@@ -85,6 +86,9 @@ export function useBoardDataManager() {
 	}, [])
 
 	const loadBoard = useCallback(async () => {
+		const load = ++currentLoadRef.current
+		const isOutdated = () => currentLoadRef.current !== load
+
 		if (isVersionPreview) {
 			try {
 				if (!versionSource) {
@@ -103,6 +107,9 @@ export function useBoardDataManager() {
 						Accept: 'application/json',
 					},
 				})
+				if (isOutdated()) {
+					return
+				}
 
 				if (!response.ok) {
 					logger.error('[BoardDataManager] Failed to fetch version content', {
@@ -115,6 +122,10 @@ export function useBoardDataManager() {
 				}
 
 				const rawContent = await response.text()
+				if (isOutdated()) {
+					return
+				}
+
 				let parsedContent: any = null
 				if (rawContent.trim() !== '') {
 					try {
@@ -151,6 +162,9 @@ export function useBoardDataManager() {
 				setIsLoading(false)
 			} catch (error) {
 				logger.error('[BoardDataManager] Error loading version content', error)
+				if (isOutdated()) {
+					return
+				}
 				resolveInitialData(initialDataState)
 				setIsLoading(false)
 			}
@@ -164,8 +178,6 @@ export function useBoardDataManager() {
 			return
 		}
 
-		// Store the current fileId to validate later
-		currentFileIdRef.current = fileId
 		useSyncStore.setState({ savedSceneKey: null })
 
 		try {
@@ -181,7 +193,7 @@ export function useBoardDataManager() {
 			const hasPendingLocalChanges = localData?.hasPendingLocalChanges ?? false
 
 			// Validate that we're still loading the same file
-			if (currentFileIdRef.current !== fileId) {
+			if (isOutdated()) {
 				return
 			}
 
@@ -198,7 +210,7 @@ export function useBoardDataManager() {
 			)
 
 			// Validate that we're still loading the same file
-			if (currentFileIdRef.current !== fileId) {
+			if (isOutdated()) {
 				return
 			}
 
@@ -275,7 +287,7 @@ export function useBoardDataManager() {
 			}
 
 			// Final validation before resolving data
-			if (currentFileIdRef.current !== fileId) {
+			if (isOutdated()) {
 				return
 			}
 
@@ -289,7 +301,7 @@ export function useBoardDataManager() {
 				// Force a small delay to ensure the component is ready to receive the data
 				const timeout = setTimeout(() => {
 					// Validate one more time before resolving
-					if (currentFileIdRef.current === fileId) {
+					if (!isOutdated()) {
 						resolveInitialData({
 							elements,
 							appState: finalAppState,
@@ -306,7 +318,7 @@ export function useBoardDataManager() {
 				// Force a small delay to ensure the component is ready to receive the data
 				const timeout = setTimeout(() => {
 					// Validate one more time before resolving
-					if (currentFileIdRef.current === fileId) {
+					if (!isOutdated()) {
 						resolveInitialData(initialDataState)
 						setIsLoading(false)
 					}
@@ -319,7 +331,7 @@ export function useBoardDataManager() {
 			// Force a small delay to ensure the component is ready to receive the data
 			const timeout = setTimeout(() => {
 				// Validate one more time before resolving
-				if (currentFileIdRef.current === fileId) {
+				if (!isOutdated()) {
 					resolveInitialData(initialDataState)
 					setIsLoading(false)
 				}
@@ -357,6 +369,7 @@ export function useBoardDataManager() {
 	// Cleanup on unmount
 	useEffect(() => {
 		return () => {
+			currentLoadRef.current++
 			cancelPendingTimeouts()
 		}
 	}, [cancelPendingTimeouts])
