@@ -93,7 +93,6 @@ interface JWTStore {
 	// the server decides who the visitor is, and the visitor may have logged in since
 	pageTokens: Record<string, boolean>
 	autoRefreshTimers: Record<string, number>
-	refreshPromise: Promise<string | null> | null
 
 	getJWT: () => Promise<string | null>
 	refreshJWT: () => Promise<string | null>
@@ -116,7 +115,6 @@ export const useJWTStore = create<JWTStore>()(
 			tokenNicknames: {},
 			pageTokens: {},
 			autoRefreshTimers: {},
-			refreshPromise: null,
 			parseJwt: (token) => {
 				try {
 					if (!isTokenFormatValid(token)) {
@@ -303,25 +301,11 @@ export const useJWTStore = create<JWTStore>()(
 					}
 				}
 
-				if (get().refreshPromise) {
-					console.log('[JWTStore] Token refresh already in progress, waiting for it to complete')
-					return get().refreshPromise
+				const newToken = await refreshOpenBoard()
+				if (newToken) {
+					setupAutoRefresh(fileIdStr)
 				}
-
-				const refreshPromise = get().refreshJWT()
-				set({ refreshPromise })
-
-				try {
-					const newToken = await refreshPromise
-					if (newToken) {
-
-						setupAutoRefresh(fileIdStr)
-					}
-					return newToken
-				} finally {
-
-					set({ refreshPromise: null })
-				}
+				return newToken
 			},
 
 			refreshJWT: async () => {
@@ -344,6 +328,11 @@ export const useJWTStore = create<JWTStore>()(
 					// It goes in a header, so that it does not end up in access logs
 					const guestNickname = guestNicknameFor(publicSharingToken)
 					const token = await requestBoardToken(fileId, publicSharingToken, guestNickname)
+
+					// A board closed meanwhile keeps no token, or a timer would go on refreshing it
+					if (useWhiteboardConfigStore.getState().fileId !== fileId) {
+						return null
+					}
 
 					if (!token) {
 						console.error(
@@ -423,20 +412,21 @@ export const useJWTStore = create<JWTStore>()(
 				} catch (error) {
 					console.error('[JWTStore] Error refreshing JWT:', error)
 
+					if (useWhiteboardConfigStore.getState().fileId !== fileId) {
+						return null
+					}
+
 					// Track authentication failures for better error detection
 					if (error instanceof Error && 'response' in error && error.response) {
 						const status = (error.response as any).status
 						if (status === 404) {
-							// Stops every further token request for a board that was deleted or is no longer shared,
-							// unless another board was opened while this request ran
-							if (useWhiteboardConfigStore.getState().fileId === fileId) {
-								useCollaborationStore.getState().setAuthError({
-									type: 'not_found',
-									message: 'Whiteboard not found during token refresh',
-									isPersistent: true,
-								})
-								useWhiteboardConfigStore.getState().setReadOnly(true)
-							}
+							// Stops every further token request for a board that was deleted or is no longer shared
+							useCollaborationStore.getState().setAuthError({
+								type: 'not_found',
+								message: 'Whiteboard not found during token refresh',
+								isPersistent: true,
+							})
+							useWhiteboardConfigStore.getState().setReadOnly(true)
 							return null
 						}
 						if (status === 401 || status === 403) {
@@ -538,30 +528,11 @@ export const useJWTStore = create<JWTStore>()(
 							'[JWTStore] Token expired or invalid, refreshing and retrying...',
 						)
 
-						// If a refresh is already in progress, wait for it to complete
-						if (get().refreshPromise) {
-							console.log('[JWTStore] Token refresh already in progress, waiting for it to complete')
-							const newToken = await get().refreshPromise
-							if (!newToken) {
-								throw new Error('Failed to refresh JWT token')
-							}
-							return await apiCall(newToken)
+						const newToken = await refreshOpenBoard()
+						if (!newToken) {
+							throw new Error('Failed to refresh JWT token')
 						}
-
-						// Start a new refresh
-						const refreshPromise = get().refreshJWT()
-						set({ refreshPromise })
-
-						try {
-							const newToken = await refreshPromise
-							if (!newToken) {
-								throw new Error('Failed to refresh JWT token')
-							}
-							return await apiCall(newToken)
-						} finally {
-							// Clear the promise when done
-							set({ refreshPromise: null })
-						}
+						return await apiCall(newToken)
 					}
 
 					throw error
@@ -595,6 +566,12 @@ export const useJWTStore = create<JWTStore>()(
 				const timerId = window.setTimeout(async () => {
 					console.log(`[JWTStore] Auto-refresh timer triggered for room ${roomId}`)
 
+					// refreshJWT() is for the open board, a closed one needs no token
+					const isOpen = () => String(useWhiteboardConfigStore.getState().fileId) === roomId
+					if (!isOpen()) {
+						return
+					}
+
 					// Check if we have a persistent auth error before auto-refreshing
 					const { authError } = useCollaborationStore.getState()
 					if (authError.isPersistent) {
@@ -605,7 +582,9 @@ export const useJWTStore = create<JWTStore>()(
 					await refreshJWT()
 
 					// A failed refresh keeps the old expiry, which would fire this timer again right away
-					get().setupAutoRefresh(roomId, get().tokenExpiries[roomId] === expiry)
+					if (isOpen()) {
+						get().setupAutoRefresh(roomId, get().tokenExpiries[roomId] === expiry)
+					}
 				}, timeUntilRefresh)
 
 				// Store the timer ID
@@ -677,9 +656,8 @@ export const useJWTStore = create<JWTStore>()(
 				tokens: state.tokens,
 				tokenExpiries: state.tokenExpiries,
 				tokenNicknames: state.tokenNicknames,
-				// Don't persist timer IDs or refresh promises as they're not valid across sessions
+				// Don't persist timer IDs as they're not valid across sessions
 				autoRefreshTimers: {},
-				refreshPromise: null,
 			}),
 			migrate: (persistedState: any, version: number) => {
 				// Clear tokens if version changes
@@ -690,7 +668,6 @@ export const useJWTStore = create<JWTStore>()(
 						tokenExpiries: {},
 						tokenNicknames: {},
 						autoRefreshTimers: {},
-						refreshPromise: null,
 					}
 				}
 				return persistedState
@@ -698,3 +675,22 @@ export const useJWTStore = create<JWTStore>()(
 		},
 	),
 )
+
+// By board: a token opens only the board it was requested for
+const pendingRefreshes = new Map<number, Promise<string | null>>()
+
+/**
+ * Refreshes the token of the open board, or joins the refresh that already runs for it.
+ */
+function refreshOpenBoard(): Promise<string | null> {
+	const { fileId } = useWhiteboardConfigStore.getState()
+	const pending = pendingRefreshes.get(fileId)
+	if (pending) {
+		console.log('[JWTStore] Token refresh already in progress, waiting for it to complete')
+		return pending
+	}
+
+	const refresh = useJWTStore.getState().refreshJWT().finally(() => pendingRefreshes.delete(fileId))
+	pendingRefreshes.set(fileId, refresh)
+	return refresh
+}

@@ -878,9 +878,6 @@
     "@stylistic/indent-binary-ops": {
       "count": 1
     },
-    "@stylistic/padded-blocks": {
-      "count": 2
-    },
     "import-extensions/extensions": {
       "count": 2
     },
@@ -891,7 +888,7 @@
       "count": 1
     },
     "preserve-caught-error": {
-      "count": 3
+      "count": 2
     }
   },
   "src/stores/useLangStore.ts": {
