@@ -17,6 +17,10 @@ namespace OC\Files {
 	}
 }
 
+namespace OC\Files\ObjectStore {
+	class ObjectStoreStorage {}
+}
+
 namespace OC\Files\Storage\Wrapper {
 	use OCP\Files\Cache\ICache;
 	use OCP\Files\Cache\IPropagator;
