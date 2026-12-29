@@ -457,6 +457,8 @@ export function useCollaboration() {
 	}, [excalidrawAPI])
 
 	// --- Connection Management ---
+	const isClosedRef = useRef(false)
+
 	const handleTokenRefresh = useCallback(async () => {
 		console.log('[Collaboration] Refreshing authentication token...')
 		setStatus('connecting') // Indicate attempting to connect/refresh
@@ -465,6 +467,9 @@ export function useCollaboration() {
 
 		try {
 			const newToken = await getJWT()
+			if (isClosedRef.current) {
+				return
+			}
 			const currentSocket = useCollaborationStore.getState().socket
 
 			if (!newToken) {
@@ -1015,6 +1020,9 @@ export function useCollaboration() {
 			if (!collabBackendUrl) throw new Error('Collaboration backend URL missing.')
 
 			const token = await getJWT()
+			if (isClosedRef.current) {
+				return
+			}
 			if (!token) throw new Error('JWT token missing.')
 
 			const url = new URL(collabBackendUrl)
@@ -1129,7 +1137,9 @@ export function useCollaboration() {
 
 	// Cleanup on unmount
 	useEffect(() => {
+		isClosedRef.current = false
 		return () => {
+			isClosedRef.current = true
 			console.log('[Collaboration] Unmounting, performing full cleanup')
 
 			// Cancel any pending operations
