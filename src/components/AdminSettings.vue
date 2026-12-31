@@ -21,7 +21,7 @@
 			</NcNoteCard>
 
 			<p>
-				{{ t('whiteboard', 'The WebSocket server handles real-time collaboration sessions between users and decides which browser saves each board. Boards are only saved to Nextcloud when this server is running and accessible from users\' browsers.') }}
+				{{ t('whiteboard', 'The WebSocket server handles real-time collaboration sessions between users and decides which browser saves each board. Boards are only saved to {productName} when this server is running and accessible from users\' browsers.', { productName }) }}
 			</p>
 			<p>
 				<a href="https://github.com/nextcloud/whiteboard?tab=readme-ov-file#websocket-server"
@@ -38,7 +38,7 @@
 				<p>
 					<NcPasswordField v-model="secret"
 						:label="t('whiteboard', 'Shared secret')"
-						:helper-text="t('whiteboard', 'JWT secret key shared between Nextcloud and the WebSocket server for secure authentication.')" />
+						:helper-text="t('whiteboard', 'JWT secret key shared between {productName} and the WebSocket server for secure authentication.', { productName })" />
 				</p>
 				<p>
 					<NcButton type="submit"
@@ -170,6 +170,7 @@ import { generateUrl } from '@nextcloud/router'
 import { t, n } from '@nextcloud/l10n'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { verifyCollabConnection } from '../utils/verifyCollabConnection.ts'
+import { productName } from '../utils/productName.ts'
 
 export default {
 	name: 'AdminSettings',
@@ -183,6 +184,7 @@ export default {
 	},
 	data() {
 		return {
+			productName: productName(),
 			serverUrl: loadState('whiteboard', 'url', ''),
 			secret: loadState('whiteboard', 'secret', ''),
 			maxFileSize: loadState('whiteboard', 'maxFileSize', 10),
