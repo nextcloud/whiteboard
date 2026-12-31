@@ -41,6 +41,12 @@ vi.mock('../../websocket_server/Utilities/ConfigUtility.js', () => {
 		})
 	})
 
+	Object.defineProperty(proxy, 'CORS_ORIGINS', {
+		get() {
+			return configState.NEXTCLOUD_URL ? [configState.NEXTCLOUD_URL, new URL(configState.NEXTCLOUD_URL).origin] : []
+		},
+	})
+
 	return { default: proxy }
 })
 
@@ -125,14 +131,14 @@ describe('Multi node websocket cluster with redis streams', () => {
 	}
 
 	const buildToken = (roomID, user) => jwt.sign({ roomID, user }, Config.JWT_SECRET_KEY)
-	const buildRecordingUrl = (uploadToken) => {
-		const url = new URL('/apps/whiteboard/recording', Config.NEXTCLOUD_URL)
+	const buildRecordingUrl = (uploadToken, roomID, userId) => {
+		const url = new URL(`/index.php/apps/whiteboard/recording/${roomID}/${encodeURIComponent(userId)}`, Config.NEXTCLOUD_URL)
 		url.searchParams.set('token', uploadToken)
 		return url.toString()
 	}
 	const recordingRequest = (roomID, user) => {
 		const uploadToken = jwt.sign({ userid: user.id, fileId: roomID, isFileReadOnly: false, user }, Config.JWT_SECRET_KEY)
-		return { fileId: roomID, recordingUrl: buildRecordingUrl(uploadToken), uploadToken }
+		return { fileId: roomID, recordingUrl: buildRecordingUrl(uploadToken, roomID, user.id), uploadToken }
 	}
 
 	beforeAll(async () => {
