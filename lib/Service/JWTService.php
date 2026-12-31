@@ -52,14 +52,12 @@ final class JWTService {
 	 * @throws NotFoundException
 	 */
 	public function generateJWTFromPayload(array $payload): string {
-		$key = $this->configService->getJwtSecretKey();
-		return JWT::encode($payload, $key, JWTConsts::JWT_ALGORITHM);
+		return JWT::encode($payload, $this->padSecret($this->configService->getJwtSecretKey()), JWTConsts::JWT_ALGORITHM);
 	}
 
 	public function isReadOnlyJWT(string $jwt): bool {
 		try {
-			$key = $this->configService->getJwtSecretKey();
-			$decoded = JWT::decode($jwt, new Key($key, JWTConsts::JWT_ALGORITHM));
+			$decoded = JWT::decode($jwt, $this->getVerificationKey());
 
 			return (bool)($decoded->isFileReadOnly ?? false);
 		} catch (Exception) {
@@ -72,8 +70,7 @@ final class JWTService {
 	 */
 	public function getUserIdFromJWT(string $jwt, ?int $fileId = null): string {
 		try {
-			$key = $this->configService->getJwtSecretKey();
-			$decoded = JWT::decode($jwt, new Key($key, JWTConsts::JWT_ALGORITHM));
+			$decoded = JWT::decode($jwt, $this->getVerificationKey());
 		} catch (Exception) {
 			throw new UnauthorizedException();
 		}
@@ -86,5 +83,24 @@ final class JWTService {
 			throw new UnauthorizedException();
 		}
 		return $userId;
+	}
+
+	/**
+	 * @throws UnauthorizedException without a secret, as anyone could sign a token then
+	 */
+	private function getVerificationKey(): Key {
+		$secret = $this->configService->getJwtSecretKey();
+		if ($secret === '') {
+			throw new UnauthorizedException();
+		}
+		return new Key($this->padSecret($secret), JWTConsts::JWT_ALGORITHM);
+	}
+
+	/**
+	 * php-jwt refuses HS256 keys below 32 bytes. HMAC fills short keys with zero bytes itself,
+	 * so the padded secret gives the same signatures and the websocket server accepts them.
+	 */
+	private function padSecret(string $secret): string {
+		return str_pad($secret, 32, "\0");
 	}
 }
