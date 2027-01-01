@@ -160,7 +160,7 @@ OC.L10N.register(
     "Trying again in the background. If this does not go away, check your connection or ask your administrator." : "Försöker igen i bakgrunden. Kontrollera anslutningen eller kontakta administratören om meddelandet inte försvinner.",
     "Nextcloud cannot read the stored file. Replace it with the copy on this device, or restore an earlier version of the file in Files." : "Nextcloud kan inte läsa den sparade filen. Ersätt den med kopian på den här enheten eller återställ en tidigare version av filen i Filer.",
     "Nextcloud cannot read the stored file. Restore an earlier version of the file in Files, or ask its owner to." : "Nextcloud kan inte läsa den sparade filen. Återställ en tidigare version av filen i Filer eller be filens ägare göra det.",
-    "Replace it with the copy on this device from {date}" : "Ersätt med kopian från den här enheten från {date}",
+    "Replace it with the copy on this device from {date}" : "Ersätt med kopian från {date} på den här enheten",
     "Try again" : "Försök igen",
     "Guest" : "Gäst",
     "Delete thread" : "Ta bort tråd",
