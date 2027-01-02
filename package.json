@@ -76,7 +76,7 @@
     "browserslist": "^4.30.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.15",
     "prettier": "^3.10.3",
     "redis-memory-server": "^0.18.1",
     "stylelint-config-css-modules": "^4.7.0",
